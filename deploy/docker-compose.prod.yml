@@ -1,0 +1,21 @@
+# Compose Dokploy « intervals-mcp » (envoyé par scripts/deploy-prod.sh via compose.update).
+# Le domaine Dokploy route vers le service « mcp », port 8000.
+# Secrets (INTERVALS_API_KEY, INTERVALS_ATHLETE_ID, MCP_SECRET) dans le fichier env du VPS (root, 600).
+services:
+  mcp:
+    build:
+      context: /etc/dokploy/releases/intervals-mcp
+      dockerfile: deploy/Dockerfile
+    image: intervals-mcp:latest
+    restart: unless-stopped
+    env_file: /etc/dokploy/secrets/intervals-mcp.env
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    mem_limit: 128m
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true
