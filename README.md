@@ -34,10 +34,29 @@ compte Claude.
 INTERVALS_API_KEY=… uv run --script server.py
 ```
 
+## Brancher dans Claude
+
+**En local, avec Claude Code** (stdio, rien à héberger) :
+
+```bash
+claude mcp add --env INTERVALS_API_KEY=… --transport stdio intervals -- uv run --script /chemin/vers/server.py
+```
+
+**Sur claude.ai et l'app mobile** (HTTP, serveur hébergé) : dans les réglages,
+ajouter un connecteur personnalisé avec l'URL `https://<domaine>/mcp/<MCP_SECRET>`.
+Cette URL donne accès aux données : la traiter comme un mot de passe.
+
+Exemples de questions :
+
+- « Résume mes sorties de la semaine. »
+- « Compare les intervalles de mes deux dernières séances de fractionné. »
+- « Est-ce que je récupère bien ? Regarde ma VFC et mon sommeil sur 14 jours. »
+
 ## Production
 
 - Dokploy, compose raw `intervals-mcp`, service `mcp` (port 8000), réseau `dokploy-network`.
 - Secrets sur le VPS : `/etc/dokploy/secrets/intervals-mcp.env` (root, 600), jamais dans ce repo.
 - Code livré dans `/etc/dokploy/releases/intervals-mcp/` (version dans `RELEASE`).
-- Redéployer : `INTERVALS_MCP_COMPOSE_ID=… scripts/deploy-prod.sh`.
+- Redéployer : `scripts/deploy-prod.sh`, avec `INTERVALS_MCP_COMPOSE_ID=…` dans un fichier `.env.deploy` à la racine (ignoré par Git).
+- URL : `https://<domaine>/mcp/<secret>`.
 - Santé : toute autre URL que `/mcp/<secret>` renvoie 404.

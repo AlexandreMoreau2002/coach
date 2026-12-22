@@ -3,7 +3,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-COMPOSE_ID="${INTERVALS_MCP_COMPOSE_ID:?définir INTERVALS_MCP_COMPOSE_ID ou le renseigner ici}"
+# Valeurs propres au serveur : .env.deploy à la racine, jamais versionné (voir README).
+if [ -f "$ROOT/.env.deploy" ]; then . "$ROOT/.env.deploy"; fi
+COMPOSE_ID="${INTERVALS_MCP_COMPOSE_ID:?à définir dans .env.deploy}"
 RELEASE_DIR="/etc/dokploy/releases/intervals-mcp"
 
 if [ -n "$(git -C "$ROOT" status --porcelain -- server.py deploy)" ]; then
