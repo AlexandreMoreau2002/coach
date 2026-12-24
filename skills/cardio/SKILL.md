@@ -1,9 +1,9 @@
 ---
 name: cardio
-description: Analyse une sortie cardio d'Alexandre (course, trail, marche active) à partir d'un export Garmin/Komoot. Produit une analyse orientée grimpeur — pas d'objectif compétitif, focus récupération active, aérobie de base et gestion de l'effort.
+description: Analyse une sortie cardio d'Alexandre (course, trail, marche active) à partir d'intervals.icu, ou d'un export Garmin/Komoot en secours. Produit une analyse orientée grimpeur : pas d'objectif compétitif, focus récupération active, aérobie de base et gestion de l'effort.
 ---
 
-Arguments attendus : fichier(s) d'activité fournis par Alexandre (FIT, GPX, CSV Garmin Connect, ou copie texte des stats)
+Arguments attendus : aucun obligatoire. Fichier(s) d'activité (FIT, GPX, CSV Garmin Connect), capture ou copie texte des stats acceptés en secours.
 
 ## Contexte d'Alexandre
 
@@ -12,6 +12,20 @@ Arguments attendus : fichier(s) d'activité fournis par Alexandre (FIT, GPX, CSV
 - Montre : Garmin Fenix 8
 - Apps : Garmin Connect, Komoot
 - Pas de cardio structuré → ne pas prescrire des zones complexes d'emblée
+
+---
+
+## Source principale : intervals.icu
+
+1. `list_activities` pour trouver l'activité du jour (ou de la date donnée)
+2. `get_activity` pour le détail et les intervalles
+3. `get_activity_streams` seulement si utile (dérive cardiaque, régularité de l'allure)
+4. `get_wellness` pour la FC de repos, la forme et la fatigue
+5. Combiner avec le ressenti donné par Alexandre (le demander s'il manque)
+
+Distances en m, durées en s, vitesses en m/s : convertir avant d'afficher.
+
+Si intervals est indisponible ou si l'activité n'est pas encore arrivée, le dire et passer aux formats de secours ci-dessous. Ne jamais inventer une donnée absente.
 
 ---
 
@@ -74,6 +88,8 @@ Minimum utilisable : distance, durée, FC moy, FC max, dénivelé +/-, allure mo
 
 ## Enregistrement dans le carnet Obsidian
 
+Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Intervals », selon la règle « Accès au carnet » du skill `coach`.
+
 Créer le fichier : `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/YYYY/Mois/JJ.MM.YYYY - cardio.md`
 
 ### Format cardio
@@ -113,12 +129,12 @@ Départ : ___  |  Arrivée : ___
 
 ## Workflow d'exécution
 
-1. **Identifier le format** fourni par Alexandre (FIT / GPX / CSV / texte)
-2. **Extraire les métriques** avec l'outil approprié (Read pour GPX/CSV, Bash + fitparse pour FIT)
+1. **Chercher l'activité dans intervals** ; sinon identifier le format fourni par Alexandre (FIT / GPX / CSV / capture / texte)
+2. **Extraire les métriques** : outils intervals, ou l'outil approprié au fichier (Read pour GPX/CSV, Bash + fitparse pour FIT)
 3. **Calculer les zones FC** si les données brutes sont disponibles (zones Garmin par défaut : Z1<50%, Z2 50-60%, Z3 60-70%, Z4 70-80%, Z5>80% de FC max)
 4. **Produire l'analyse** en 3 blocs (données, lecture, recommandation)
-5. **Créer le fichier Obsidian** au format cardio
-6. Ouvrir dans Obsidian :
+5. **Chercher la note du jour**, puis proposer d'écrire le bilan (dans la note existante, sinon nouveau fichier au format cardio). N'écrire qu'avec son accord.
+6. Avec un carnet local, ouvrir dans Obsidian :
 ```bash
 open "obsidian://open?vault=carnet%20d'entrainement&file=[chemin encodé URL]"
 ```

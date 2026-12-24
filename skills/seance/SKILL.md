@@ -46,6 +46,8 @@ Fin de séance à ___
 
 ## Création du fichier
 
+Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Intervals », selon la règle « Accès au carnet » du skill `coach`. Créer avec `create_note`, même chemin `YYYY/Mois/JJ.MM.YYYY - [type].md`.
+
 Utiliser l'Obsidian CLI en priorité — crée le dossier, indexe la note et l'ouvre en une commande :
 
 ```bash

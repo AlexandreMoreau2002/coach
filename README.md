@@ -65,6 +65,10 @@ Le coach te demande comment tu vas, puis propose de :
 - **Reflechir sur un theme** (technique, exercice, methode)
 - **Revoir ta planification** (cycle, semaine, objectifs)
 
+### Depuis Claude sur iPhone
+
+Active le connecteur « Intervals » et dis « coach ». Sans carnet local, le coach lit et écrit les notes par les outils du connecteur et lit les activités sur intervals.icu (mise en service à vérifier).
+
 ### Depuis ton carnet Obsidian
 
 Ouvre une conversation Claude dans le dossier du carnet : le `CLAUDE.md` declenche `/coach` automatiquement.

@@ -127,7 +127,9 @@ Si ≥ 14 jours de logs consécutifs :
 
 ## Création et mise à jour des logs
 
-Utiliser l'outil Write directement. Créer le dossier si inexistant :
+Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Intervals », selon la règle « Accès au carnet » du skill `coach`. Log du jour : `nutrition/YYYY-MM-DD.md` (`create_note` s'il n'existe pas, sinon `edit_note`).
+
+Avec un carnet local, utiliser l'outil Write directement. Créer le dossier si inexistant :
 
 ```bash
 mkdir -p "/Users/alexandremoreau/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/nutrition"
