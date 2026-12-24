@@ -4,7 +4,7 @@
 #   MCP_BASE_URL=https://mcp.example.com
 #   MCP_SECRET=remplacer-par-le-secret
 #
-# À lancer sur un coffre de TEST : create_note et edit_note écrivent vraiment,
+# Attention, le serveur contient le vrai carnet : create_note et edit_note écrivent vraiment,
 # et il n'y a pas d'outil de suppression (effacer _test/ dans Obsidian ensuite).
 #
 # Le serveur répond en SSE (content-type text/event-stream) : une ligne

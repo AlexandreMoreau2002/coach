@@ -1,6 +1,6 @@
 # Le carnet accessible partout : comment ça marche
 
-État au 2026-12-24. Les outils du carnet existent dans le code. Le déploiement, les appareils et les sauvegardes restent **à vérifier**.
+État au 2026-12-24. Le serveur, les outils et les sauvegardes sont en place et vérifiés avec un second appareil simulé. **Restent à vérifier : le plugin sur l'iPhone et les Mac, et l'usage dans l'app Claude mobile.**
 
 ## L'idée, comme à un enfant
 
@@ -82,14 +82,13 @@ Claude n'écrit que si tu l'as demandé ou accepté.
 
 `create_note` crée une nouvelle note et refuse si elle existe déjà. Il n'y a aucun outil pour supprimer ou renommer.
 
-## Flux 4 : les sauvegardes (prévues, à vérifier)
+## Flux 4 : les sauvegardes
 
 ```
- Avant la migration : ancien carnet --> archive datée hors iCloud --> GitHub privé
+ Avant la migration : ancien carnet --> copie hors iCloud --> GitHub privé
 
  Toutes les heures  : dossier du serveur --(s'il y a un changement)--> GitHub privé
  Chaque nuit        : dossier du serveur --> restic (chiffré)
- En cas d'échec     : e-mail d'alerte
  Pendant 30 jours   : l'ancien carnet iCloud reste intact
 ```
 
@@ -102,7 +101,7 @@ Le script horaire `deploy/carnet/backup-carnet.sh` a des protections :
 - il ne force jamais un envoi ;
 - `backup-carnet.sh check` échoue si la dernière réussite date de plus de 3 heures.
 
-La planification (cron), l'alerte par e-mail et restic restent à vérifier sur le serveur.
+`deploy/carnet/carnet-hourly.sh` est lancé par cron à la minute 17. Il relance d'abord le client LiveSync s'il est arrêté ou en panne, puis fait la sauvegarde. La sauvegarde de nuit contrôle aussi que la sauvegarde horaire est récente. Restaurations testées depuis GitHub, l'archive locale et restic.
 
 ## Fichiers concernés
 
@@ -110,15 +109,16 @@ La planification (cron), l'alerte par e-mail et restic restent à vérifier sur 
 |---|---|---|
 | `carnet.py` | Accès sûr au dossier : chemins, lecture, recherche, écriture atomique | Écrit |
 | `server.py` | Déclare les outils MCP et `get_coach_guide` | Écrit |
-| `tests/test_carnet.py`, `tests/test_server.py` | Tests automatiques | Écrits, à relancer |
-| `deploy/carnet/docker-compose.yml` | CouchDB et client LiveSync | Écrit, déploiement à vérifier |
-| `deploy/carnet/setup.sh` | Dossiers, secrets, compte de synchro, adresses de configuration | Écrit, à vérifier sur le serveur |
-| `deploy/docker-compose.prod.yml`, `deploy/Dockerfile` | Embarquent `carnet.py` et les consignes, montent le dossier | Écrits, à vérifier en production |
-| `scripts/deploy-prod.sh` | Envoie aussi `carnet.py` et les `SKILL.md` commités du repo `coach` | Écrit, à vérifier |
+| `tests/test_carnet.py`, `tests/test_server.py` | Tests automatiques | Passent |
+| `deploy/carnet/docker-compose.yml` | CouchDB et client LiveSync | En production |
+| `deploy/carnet/setup.sh` | Dossiers, secrets, compte de synchro, adresses de configuration | En production |
+| `deploy/docker-compose.prod.yml`, `deploy/Dockerfile` | Embarquent `carnet.py` et les consignes, montent le dossier | En production |
+| `scripts/deploy-prod.sh` | Envoie aussi `carnet.py` et les `SKILL.md` commités du repo `coach` | Utilisé |
 | `scripts/compare-carnet.py` | Compare deux dossiers fichier par fichier | Écrit |
-| `deploy/carnet/backup-carnet.sh` | Sauvegarde horaire vers GitHub | Écrit, à vérifier sur le serveur |
+| `deploy/carnet/backup-carnet.sh` | Sauvegarde horaire vers GitHub | En production |
+| `deploy/carnet/carnet-hourly.sh` | Relance LiveSync si besoin, puis sauvegarde | En production |
 | `http/carnet-livesync.http` | Requêtes de test manuel | Écrit |
-| Skills du repo `coach` | Carnet local ou connecteur, intervals en premier pour le cardio | Modifiés, à tester |
+| Skills du repo `coach` | Carnet local ou connecteur, intervals en premier pour le cardio | Modifiés, à tester sur iPhone |
 
 ## En cas de panne
 

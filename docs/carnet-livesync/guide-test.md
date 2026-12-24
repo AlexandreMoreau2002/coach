@@ -1,12 +1,35 @@
 # Guide de test manuel du carnet synchronisé
 
-État au 2026-12-24 : ces scénarios n'ont pas encore été joués. Les libellés des menus Obsidian et LiveSync sont à vérifier.
+État au 2026-12-24 : le serveur contient une copie du vrai carnet et a été vérifié avec un second appareil simulé (contenu identique, écriture dans les deux sens, restaurations GitHub et hors site). **Le plugin sur iPhone et Mac reste à tester.** Le carnet iCloud n'a pas été modifié.
+
+## Démarrage rapide : brancher un appareil
+
+1. Sur le Mac, copier l'adresse de configuration (valable 7 jours) puis la coller sur l'appareil :
+
+```bash
+ssh vps-ovh-projets sudo cat /etc/dokploy/secrets/carnet-carnet/uri-appareils | pbcopy
+```
+
+2. Dans Obsidian, créer un **nouveau coffre vide**, sans iCloud, puis installer et activer « Self-hosted LiveSync ».
+3. Toucher la notification `Welcome to Self-hosted LiveSync`.
+4. Choisir `I am adding a device to an existing synchronisation setup`. **Jamais** `I am setting this up for the first time` : ce choix peut écraser le serveur.
+5. Choisir `Use a Setup URI (Recommended)`, coller l'adresse, puis la phrase secrète :
+
+```bash
+ssh vps-ovh-projets sudo cat /etc/dokploy/secrets/carnet-carnet/uri-passphrase | pbcopy
+```
+
+6. `Test Settings and Continue`, puis `Restart and Fetch Data`, puis `Overwrite all with remote files` (le coffre est vide).
+7. Dans les réglages du plugin, `Sync Settings`, `Synchronization Method`, `Sync Mode` : choisir `LiveSync`. Sans cela, l'appareil ne se synchronise pas tout seul.
+
+Adresse expirée : relancer `carnet-setup.sh base carnet CONTENEUR_COUCHDB HOTE` sur le serveur, les clés restent les mêmes.
 
 ## Règles de sécurité
 
 - Le vrai carnet iCloud n'est **jamais supprimé** pendant les tests.
 - Le vrai carnet iCloud n'est **jamais ouvert avec le plugin LiveSync**.
-- On teste dans un **nouveau coffre vide, hors iCloud**, sur une base de test.
+- On teste dans un **nouveau coffre vide, hors iCloud**. Le serveur contient une copie du carnet.
+- Tant qu'un appareil utilise encore le coffre iCloud, ce qu'il y écrit n'arrive pas sur le serveur : n'écrire que d'un côté.
 - Tu saisis toi-même les mots de passe et phrases secrètes. Ne les colle ni dans une conversation, ni dans ce repo.
 - Dans le plugin, ne jamais choisir une option qui reconstruit ou écrase la base distante sans savoir pourquoi.
 
@@ -14,17 +37,14 @@
 
 - [ ] Une sauvegarde du carnet existe et une restauration a été vérifiée.
 - [ ] CouchDB et le client LiveSync tournent, en HTTPS (par exemple `https://couch.example.com`).
-- [ ] Une base de test a été créée avec `deploy/carnet/setup.sh base NOM CONTENEUR HOTE`.
-- [ ] Le client du serveur et le MCP pointent sur le **coffre de test**, pas sur le vrai carnet.
 - [ ] Tu as récupéré l'adresse de configuration des appareils et sa phrase secrète, rangées dans ton gestionnaire de mots de passe.
 - [ ] Le connecteur « Intervals » de l'app Claude utilise la nouvelle URL.
 
 ### Préparer les appareils
 
-1. iPhone : créer un coffre `carnet-test`, **sans iCloud**.
-2. Mac : créer un dossier vide `~/Obsidian/carnet-test` (pas dans Bureau ni Documents), puis l'ouvrir comme coffre.
-3. Sur chacun : installer le plugin « Self-hosted LiveSync », utiliser l'adresse de configuration et saisir toi-même sa phrase secrète.
-4. Indiquer que l'on rejoint une base existante.
+1. iPhone : nouveau coffre `carnet`, **sans iCloud**.
+2. Mac : nouveau coffre `carnet d'entrainement` dans `~/Obsidian` (pas dans Bureau ni Documents).
+3. Sur chacun, suivre le démarrage rapide ci-dessus. Supprimer les notes d'essai à la fin.
 
 ## Scénarios
 
@@ -92,11 +112,11 @@ Attendu : Claude utilise ce que tu donnes, n'invente aucune donnée absente, et 
 
 ### 7. Restauration depuis Git
 
-À faire quand la sauvegarde horaire est en place (à vérifier).
+La sauvegarde tourne chaque heure (minute 17).
 
 1. Attendre ou lancer une sauvegarde, puis noter l'heure.
 2. Cloner le repo privé dans un **dossier neuf et vide**, hors iCloud et hors coffre.
-3. Copier le dossier du coffre de test à côté, puis comparer :
+3. Copier le dossier du coffre à côté, puis comparer :
 
 ```bash
 python3 scripts/compare-carnet.py DOSSIER_REFERENCE DOSSIER_CLONE
@@ -106,7 +126,7 @@ Attendu : `IDENTIQUES : N fichiers`.
 
 Sur le serveur, `backup-carnet.sh check` doit aussi réussir.
 
-4. Pour une note effacée exprès dans le coffre de test : la retrouver dans l'historique Git et la recopier.
+4. Pour une note effacée exprès dans le coffre : la retrouver dans l'historique Git et la recopier.
 5. Refaire la comparaison avec une restauration restic, dans un autre dossier neuf.
 
 ### 8. Test complet depuis l'iPhone
@@ -141,4 +161,4 @@ Attendu : consignes, profil, programme, note du jour et dernière activité sont
 - [ ] Le vrai carnet iCloud est intact
 - [ ] Aucun secret dans le repo ni dans une conversation
 
-**On ne passe au vrai carnet que si tout est coché.** La bascule se fait par copie, l'ancien coffre reste intact au moins 30 jours.
+**On n'abandonne le coffre iCloud que si tout est coché.** Il reste intact au moins 30 jours.
