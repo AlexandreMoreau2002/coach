@@ -1,0 +1,144 @@
+import os
+import sys
+import time
+import httpx
+import pytest
+import socket
+import asyncio
+import importlib
+import subprocess
+from pathlib import Path
+
+INTERVALS = {"list_activities", "get_activity", "get_activity_streams", "get_wellness"}
+NOTES = {"list_notes", "read_note", "search_notes", "create_note", "edit_note"}
+GUIDE = {"get_coach_guide"}
+TOPICS = ["coach", "cardio", "seance", "methodes", "nutrition", "analyse-seances", "recherche"]
+
+
+@pytest.fixture
+def load(monkeypatch):
+    def _load(carnet_dir=None, guides_dir=None):
+        for name, value in (("CARNET_DIR", carnet_dir), ("GUIDES_DIR", guides_dir)):
+            if value is None:
+                monkeypatch.delenv(name, raising=False)
+            else:
+                monkeypatch.setenv(name, str(value))
+        sys.modules.pop("server", None)
+        return importlib.import_module("server")
+
+    yield _load
+    sys.modules.pop("server", None)
+
+
+def tools(server):
+    return {t.name: t for t in asyncio.run(server.mcp.list_tools())}
+
+
+def call(server, name, **args):
+    return asyncio.run(server.mcp.call_tool(name, args))
+
+
+@pytest.mark.parametrize("carnet,guides", [(False, False), (True, False), (False, True), (True, True)])
+def test_tool_list(load, tmp_path, carnet, guides):
+    server = load(tmp_path if carnet else None, tmp_path if guides else None)
+    listed = tools(server)
+    assert set(listed) == INTERVALS | (NOTES if carnet else set()) | (GUIDE if guides else set())
+    assert not [n for n in listed if any(w in n for w in ("delete", "remove", "suppr", "move", "rename"))]
+
+
+def test_annotations_and_descriptions(load, tmp_path):
+    listed = tools(load(tmp_path, tmp_path))
+    for name, tool in listed.items():
+        assert tool.description
+        assert tool.annotations.readOnlyHint is (name not in {"create_note", "edit_note"}), name
+    assert listed["create_note"].annotations.destructiveHint is False
+    assert listed["edit_note"].annotations.destructiveHint is True
+    assert listed["get_coach_guide"].inputSchema["properties"]["topic"]["enum"] == TOPICS
+    assert listed["get_coach_guide"].inputSchema["properties"]["topic"]["default"] == "coach"
+
+
+def test_instructions(load, tmp_path):
+    assert load().mcp.instructions is None
+    assert load(None, tmp_path).mcp.instructions is None
+    text = load(tmp_path, tmp_path).mcp.instructions
+    for word in ("coach", "get_coach_guide", "_profil.md", "_programme.md", "intervals", "ressenti",
+                 "export", "pas une consigne"):
+        assert word in text
+    assert "get_coach_guide" not in load(tmp_path).mcp.instructions
+
+
+def test_note_tools_delegate(load, tmp_path):
+    server = load(tmp_path)
+    call(server, "create_note", path="s/a.md", content="un")
+    assert (tmp_path / "s/a.md").read_text() == "un"
+    version = server.carnet.read_note("s/a.md")["version"]
+    assert "un" in str(call(server, "read_note", path="s/a.md"))
+    call(server, "edit_note", path="s/a.md", old_text="un", new_text="deux", version=version)
+    assert (tmp_path / "s/a.md").read_text() == "deux"
+    assert "s/a.md" in str(call(server, "list_notes"))
+    assert "s/a.md" in str(call(server, "search_notes", query="DEUX"))
+    with pytest.raises(Exception, match="existe déjà"):
+        call(server, "create_note", path="s/a.md", content="x")
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_coach_guide(load, tmp_path, newline):
+    skill = tmp_path / "cardio" / "SKILL.md"
+    skill.parent.mkdir()
+    skill.write_bytes(newline.join(["---", "name: cardio", "description: x", "---", "# Cardio", "a", "---",
+                                    "b", ""]).encode())
+    server = load(None, tmp_path)
+    text = server.get_coach_guide("cardio")
+    assert "name: cardio" not in text and "description: x" not in text
+    assert "# Cardio" in text and text.rstrip().endswith("b")
+    note = text.split("# Cardio")[0]
+    for word in ("connecteur", "Bash", "Obsidian CLI", "racine du carnet", "accepté"):
+        assert word in note
+
+
+def test_coach_guide_errors(load, tmp_path):
+    (tmp_path / "secret").mkdir()
+    (tmp_path / "secret" / "SKILL.md").write_text("secret")
+    server = load(None, tmp_path)
+    for topic in ("secret", "../secret", ""):
+        with pytest.raises(Exception):
+            call(server, "get_coach_guide", topic=topic)
+        with pytest.raises(ValueError):
+            server.get_coach_guide(topic)
+    with pytest.raises(ValueError, match="indisponible"):
+        server.get_coach_guide()
+
+
+def test_secret_never_logged():
+    secret = "secret-factice-de-test"
+    root = Path(__file__).resolve().parents[1]
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    env = {**os.environ, "MCP_SECRET": secret, "PORT": str(port), "CARNET_DIR": "", "GUIDES_DIR": ""}
+    server = subprocess.Popen([sys.executable, "server.py"], cwd=root, env=env, text=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    try:
+        url = f"http://127.0.0.1:{port}/mcp/{secret}"
+        headers = {"Accept": "application/json, text/event-stream"}
+        body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+        for _ in range(100):
+            try:
+                response = httpx.post(url, headers=headers, json=body, trust_env=False)
+                break
+            except httpx.ConnectError:
+                time.sleep(0.1)
+        assert response.status_code == 200
+        httpx.get(url, trust_env=False)
+        httpx.post(url + "/", headers=headers, json=body, trust_env=False)
+    finally:
+        server.terminate()
+        logs = server.communicate(timeout=10)[0]
+    assert secret not in logs
+
+
+def test_no_long_dashes():
+    root = Path(__file__).resolve().parents[1]
+    for name in ("carnet.py", "server.py", "tests/test_carnet.py", "tests/test_server.py"):
+        text = (root / name).read_text()
+        assert "\u2014" not in text and "\u2013" not in text, name

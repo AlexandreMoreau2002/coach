@@ -7,9 +7,19 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 if [ -f "$ROOT/.env.deploy" ]; then . "$ROOT/.env.deploy"; fi
 COMPOSE_ID="${INTERVALS_MCP_COMPOSE_ID:?à définir dans .env.deploy}"
 RELEASE_DIR="/etc/dokploy/releases/intervals-mcp"
+# Dépôt local des consignes du coach, embarquées dans l'image.
+COACH_DIR="${COACH_DIR:-$HOME/claude-plugins/coach}"
+TOPICS=(coach cardio seance methodes nutrition analyse-seances recherche)
 
-if [ -n "$(git -C "$ROOT" status --porcelain -- server.py deploy)" ]; then
-  echo "Modifications non commitées dans server.py ou deploy/ : commite avant de déployer." >&2
+if [ -n "$(git -C "$ROOT" status --porcelain -- server.py carnet.py deploy)" ]; then
+  echo "Modifications non commitées dans server.py, carnet.py ou deploy/ : commite avant de déployer." >&2
+  exit 1
+fi
+
+GUIDES=("${TOPICS[@]/#/skills/}")
+CHANGES="$(git -C "$COACH_DIR" status --porcelain -- "${GUIDES[@]}")"
+if [ -n "$CHANGES" ]; then
+  echo "Guides non commités dans $COACH_DIR : commite avant de déployer." >&2
   exit 1
 fi
 
@@ -19,7 +29,11 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 mkdir "$TMP/release"
-git archive HEAD server.py deploy | tar -x -C "$TMP/release"
+git archive HEAD server.py carnet.py deploy | tar -x -C "$TMP/release"
+for topic in "${TOPICS[@]}"; do
+  mkdir -p "$TMP/release/deploy/guides/$topic"
+  git -C "$COACH_DIR" show "HEAD:./skills/$topic/SKILL.md" > "$TMP/release/deploy/guides/$topic/SKILL.md"
+done
 echo "$SHA" > "$TMP/release/RELEASE"
 COPYFILE_DISABLE=1 tar --no-xattrs -czf "$TMP/release.tgz" -C "$TMP/release" .
 
