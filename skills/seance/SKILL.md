@@ -66,5 +66,5 @@ Si `obsidian` n'est pas dans le PATH, essayer le binaire directement :
 2. Écrire le fichier via l'outil `Write` : `~/Obsidian/carnet/YYYY/Mois/JJ.MM.YYYY - [type].md`
 3. Ouvrir dans Obsidian :
 ```bash
-open "obsidian://open?vault=carnet%20d'entrainement&file=[chemin encodé URL]"
+open "obsidian://open?vault=carnet&file=[chemin encodé URL]"
 ```

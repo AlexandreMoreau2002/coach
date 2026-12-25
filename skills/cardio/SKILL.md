@@ -136,7 +136,7 @@ Départ : ___  |  Arrivée : ___
 5. **Chercher la note du jour**, puis proposer d'écrire le bilan (dans la note existante, sinon nouveau fichier au format cardio). N'écrire qu'avec son accord.
 6. Avec un carnet local, ouvrir dans Obsidian :
 ```bash
-open "obsidian://open?vault=carnet%20d'entrainement&file=[chemin encodé URL]"
+open "obsidian://open?vault=carnet&file=[chemin encodé URL]"
 ```
 
 ---
