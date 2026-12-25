@@ -1,0 +1,76 @@
+# Compose Dokploy « carnet » : CouchDB (point de rencontre des appareils) et client LiveSync
+# (transforme la base en fichiers .md dans /srv/carnet/vault, et inversement).
+# Le domaine Dokploy route vers le service « couchdb », port 5984. Aucun port publié sur l'hôte.
+# Préparation du serveur : deploy/carnet/setup.sh (dossiers, secrets, comptes, réglages LiveSync).
+services:
+  couchdb:
+    image: couchdb:3.5.4
+    restart: unless-stopped
+    env_file: /etc/dokploy/secrets/carnet-couchdb.env
+    configs:
+      - source: couchdb_ini
+        target: /opt/couchdb/etc/local.d/10-carnet.ini
+    volumes:
+      - couchdb-data:/opt/couchdb/data
+    mem_limit: 256m
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - dokploy-network
+      - interne
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:5984/_up"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  livesync:
+    image: ghcr.io/vrtmrz/livesync-cli:1.0.58-cli
+    restart: unless-stopped
+    command: ["--vault", "/vault", "daemon"]
+    user: "10001:10001"
+    environment:
+      HOME: /tmp
+    volumes:
+      - /srv/carnet/livesync:/data
+      - /srv/carnet/vault:/vault
+    mem_limit: 256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      couchdb:
+        condition: service_healthy
+    networks:
+      - interne
+
+configs:
+  couchdb_ini:
+    content: |
+      [couchdb]
+      single_node = true
+      max_document_size = 50000000
+
+      [chttpd]
+      require_valid_user_except_for_up = true
+      enable_cors = true
+      max_http_request_size = 104857600
+
+      [cors]
+      origins = app://obsidian.md, capacitor://localhost, http://localhost
+      credentials = true
+      headers = accept, authorization, content-type, origin, referer
+      methods = GET, PUT, POST, HEAD, DELETE
+      max_age = 3600
+
+      [log]
+      level = warning
+
+volumes:
+  couchdb-data:
+
+networks:
+  dokploy-network:
+    external: true
+  interne:

@@ -1,0 +1,95 @@
+# Test manuel des outils MCP du carnet (extension VS Code "REST Client").
+#
+# Créer http/.env (ignoré par Git, ne jamais le commiter) avec :
+#   MCP_BASE_URL=https://mcp.example.com
+#   MCP_SECRET=remplacer-par-le-secret
+#
+# Attention, le serveur contient le vrai carnet : create_note et edit_note écrivent vraiment,
+# et il n'y a pas d'outil de suppression (effacer _test/ dans Obsidian ensuite).
+#
+# Le serveur répond en SSE (content-type text/event-stream) : une ligne
+# "data: {...}". REST Client ne sait pas y lire un champ, donc pas de chaînage
+# automatique. Le résultat d'un outil est dans result.content[0].text.
+# Un refus du carnet arrive en HTTP 200 avec result.isError à true.
+
+@url = {{$dotenv MCP_BASE_URL}}/mcp/{{$dotenv MCP_SECRET}}
+@note = _test/séance d'essai.md
+
+### 1. initialize
+POST {{url}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "rest-client", "version": "1.0"}}}
+
+### 2. tools/list (attendu : 4 outils intervals, 5 outils de notes, get_coach_guide)
+POST {{url}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
+
+### 3. get_coach_guide (topic : coach, cardio, seance, methodes, nutrition, analyse-seances, recherche)
+POST {{url}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "get_coach_guide", "arguments": {"topic": "coach"}}}
+
+### 4. create_note (un 2e envoi doit être refusé : la note existe déjà)
+POST {{url}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "create_note", "arguments": {"path": "{{note}}", "content": "# Essai\n\nligne à remplacer\n"}}}
+
+### 5. list_notes
+POST {{url}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "list_notes", "arguments": {"folder": "_test", "limit": 20}}}
+
+### 6. search_notes (sans accents : doit quand même trouver)
+POST {{url}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "search_notes", "arguments": {"query": "ligne a remplacer"}}}
+
+### 7. read_note (copier la valeur "version" de la réponse)
+POST {{url}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "read_note", "arguments": {"path": "{{note}}"}}}
+
+### 8. edit_note
+# À SAISIR : coller ci-dessous la version lue à l'étape 7 (64 caractères).
+@version = coller-la-version-ici
+POST {{url}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "edit_note", "arguments": {"path": "{{note}}", "old_text": "ligne à remplacer", "new_text": "ligne remplacée", "version": "{{version}}"}}}
+
+### 9. edit_note avec une version périmée (attendu : isError true, note inchangée)
+POST {{url}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "edit_note", "arguments": {"path": "{{note}}", "old_text": "Essai", "new_text": "Écrasé", "version": "version-perimee"}}}
+
+### 10. read_note hors du carnet (attendu : isError true)
+POST {{url}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "read_note", "arguments": {"path": "../secret.md"}}}
+
+### 11. mauvais secret (attendu : 404)
+POST {{$dotenv MCP_BASE_URL}}/mcp/mauvais-secret
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc": "2.0", "id": 11, "method": "tools/list"}
