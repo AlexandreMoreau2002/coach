@@ -90,7 +90,7 @@ Minimum utilisable : distance, durée, FC moy, FC max, dénivelé +/-, allure mo
 
 Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Intervals », selon la règle « Accès au carnet » du skill `coach`.
 
-Créer le fichier : `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/YYYY/Mois/JJ.MM.YYYY - cardio.md`
+Créer le fichier : `~/Obsidian/carnet/YYYY/Mois/JJ.MM.YYYY - cardio.md`
 
 ### Format cardio
 

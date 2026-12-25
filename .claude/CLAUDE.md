@@ -1,7 +1,7 @@
 # Coach — Carnet d'entraînement d'Alexandre
 
 ## Vault Obsidian
-Path: /Users/alex/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement
+Path: ~/Obsidian/carnet
 
 Ce coffre est le carnet d'entraînement persistant d'Alexandre.
 

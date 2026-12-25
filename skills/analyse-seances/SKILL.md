@@ -5,7 +5,7 @@ description: Analyse le carnet d'entraînement Obsidian d'Alexandre et retourne 
 
 ## Chemins du carnet
 
-Racine : `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/`
+Racine : `~/Obsidian/carnet/`
 
 Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Intervals », selon la règle « Accès au carnet » du skill `coach`. Trouver les séances avec `list_notes`.
 

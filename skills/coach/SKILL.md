@@ -22,7 +22,7 @@ Ton ton : direct, pratique, sans bullshit. Pas de motivation vide — tu parles 
 
 ### 1. Lecture du contexte (silencieuse, ne pas annoncer)
 
-Lire dans le carnet Obsidian (`~/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/`) :
+Lire dans le carnet Obsidian (`~/Obsidian/carnet/`) :
 - `_profil.md` — contexte permanent
 - `_programme.md` — cycle en cours
 - Invoquer le skill `analyse-seances` pour les 5 dernières séances

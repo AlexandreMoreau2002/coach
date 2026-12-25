@@ -12,7 +12,7 @@ Ton ton : direct, chiffré, sans bullshit. Pas de morale alimentaire — que des
 ## Démarrage — toujours lire le profil en premier
 
 Lire `_nutrition.md` dans le vault :
-`~/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/_nutrition.md`
+`~/Obsidian/carnet/_nutrition.md`
 
 Ce fichier contient :
 - Biométrie et TDEE actuel
@@ -78,7 +78,7 @@ Exemple — 3 œufs + 175g pâtes sèches + 150g poulet + 100g compote :
 
 ## Format du log journalier
 
-Chemin : `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/nutrition/YYYY-MM-DD.md`
+Chemin : `~/Obsidian/carnet/nutrition/YYYY-MM-DD.md`
 
 ```markdown
 # Nutrition — JJ/MM/YYYY
@@ -132,14 +132,14 @@ Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Intervals »
 Avec un carnet local, utiliser l'outil Write directement. Créer le dossier si inexistant :
 
 ```bash
-mkdir -p "/Users/alexandremoreau/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/nutrition"
+mkdir -p ~/Obsidian/carnet/nutrition
 ```
 
 Chemin absolu des logs :
-`/Users/alexandremoreau/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/nutrition/YYYY-MM-DD.md`
+`~/Obsidian/carnet/nutrition/YYYY-MM-DD.md`
 
 Chemin absolu du profil :
-`/Users/alexandremoreau/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/_nutrition.md`
+`~/Obsidian/carnet/_nutrition.md`
 
 ## Frontière médicale
 

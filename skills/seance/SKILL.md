@@ -7,7 +7,7 @@ Arguments attendus : type de séance, durée, date (optionnelle — aujourd'hui 
 
 ## Règles de format
 
-- Fichier créé dans : `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/YYYY/Mois/JJ.MM.YYYY - [type].md`
+- Fichier créé dans : `~/Obsidian/carnet/YYYY/Mois/JJ.MM.YYYY - [type].md`
 - Les mois en français avec majuscule (Janvier, Février, Mars, Avril, Mai, Juin, Juillet, Août, Septembre, Octobre, Novembre, Décembre)
 - Checkboxes Obsidian : `- [ ]` uniquement (pas de listes numérotées)
 - Blancs à remplir : `___`
@@ -51,19 +51,19 @@ Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Intervals »
 Utiliser l'Obsidian CLI en priorité — crée le dossier, indexe la note et l'ouvre en une commande :
 
 ```bash
-obsidian vault="carnet d'entrainement" create path="YYYY/Mois/JJ.MM.YYYY - [type].md" content="[contenu]"
+obsidian vault="carnet" create path="YYYY/Mois/JJ.MM.YYYY - [type].md" content="[contenu]"
 ```
 
 Si `obsidian` n'est pas dans le PATH, essayer le binaire directement :
 ```bash
-/Applications/Obsidian.app/Contents/MacOS/Obsidian vault="carnet d'entrainement" create path="..." content="..."
+/Applications/Obsidian.app/Contents/MacOS/Obsidian vault="carnet" create path="..." content="..."
 ```
 
 > Note : le CLI doit être activé dans Obsidian → Paramètres → Général → Avancé.
 
 **Fallback** si le CLI n'est pas disponible :
 1. Créer le dossier si inexistant
-2. Écrire le fichier via l'outil `Write` : `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/carnet d'entrainement/YYYY/Mois/JJ.MM.YYYY - [type].md`
+2. Écrire le fichier via l'outil `Write` : `~/Obsidian/carnet/YYYY/Mois/JJ.MM.YYYY - [type].md`
 3. Ouvrir dans Obsidian :
 ```bash
 open "obsidian://open?vault=carnet%20d'entrainement&file=[chemin encodé URL]"
