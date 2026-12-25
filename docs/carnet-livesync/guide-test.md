@@ -22,6 +22,8 @@ ssh vps-ovh-projets sudo cat /etc/dokploy/secrets/carnet-carnet/uri-passphrase |
 6. `Test Settings and Continue`, puis `Restart and Fetch Data`, puis `Overwrite all with remote files` (le coffre est vide).
 7. Dans les réglages du plugin, `Sync Settings`, `Synchronization Method`, `Sync Mode` : choisir `LiveSync`. Sans cela, l'appareil ne se synchronise pas tout seul.
 
+Mac du travail (branchement et nettoyage de l'ancien coffre) : suivre [mac-travail.md](mac-travail.md).
+
 Adresse expirée : relancer `carnet-setup.sh base carnet CONTENEUR_COUCHDB HOTE` sur le serveur, les clés restent les mêmes.
 
 ## Règles de sécurité
