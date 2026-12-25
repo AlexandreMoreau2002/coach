@@ -9,6 +9,8 @@ Versionne dans [github.com/AlexandreMoreau2002/coach](https://github.com/Alexand
 
 Un assistant coach personnel qui connait ton profil, lit ton carnet d'entrainement Obsidian et t'aide a planifier tes seances. Il demarre toujours par un check-in rapide pour adapter ses propositions a ton etat du jour.
 
+**Comment tout s'articule (Claude, Codex, synchro, sauvegardes, pannes) : [docs/fonctionnement-systeme.md](docs/fonctionnement-systeme.md).**
+
 ---
 
 ## Installation
@@ -67,7 +69,7 @@ Le coach te demande comment tu vas, puis propose de :
 
 ### Depuis Claude sur iPhone
 
-Active le connecteur « Intervals » et dis « coach ». Sans carnet local, le coach lit et écrit les notes par les outils du connecteur et lit les activités sur intervals.icu (mise en service à vérifier).
+Active le connecteur « Intervals » et dis « coach ». Sans carnet local, le coach lit et écrit les notes par les outils du connecteur et lit les activités sur intervals.icu.
 
 ### Depuis ton carnet Obsidian
 
@@ -82,6 +84,8 @@ Ouvre une conversation Claude dans le dossier du carnet : le `CLAUDE.md` declenc
 | `coach` | Point d'entree - check-in + routing |
 | `seance` | Cree les fichiers de seance Obsidian au bon format |
 | `analyse-seances` | Lit et resume les 5 dernieres seances du carnet |
+| `cardio` | Analyse une course, un trail ou une marche (intervals.icu, export Garmin en secours) |
+| `nutrition` | Suivi des repas et des macros |
 | `methodes` | Knowledge base des techniques d'entraînement |
 | `recherche` | Recherche scientifique validee (WebSearch) |
 
@@ -90,7 +94,7 @@ Ouvre une conversation Claude dans le dossier du carnet : le `CLAUDE.md` declenc
 ## Structure du carnet Obsidian
 
 ```
-carnet d'entrainement/
+~/Obsidian/carnet/
 |-- CLAUDE.md              # auto-declenche /coach
 |-- _profil.md             # ton profil permanent
 |-- _programme.md          # ton cycle actuel
@@ -107,4 +111,6 @@ Les fichiers prefixes `_` sont toujours lus en premier par le coach.
 
 ## Mise à jour des skills
 
-Edite directement les fichiers dans `coach/skills/`, puis committe dans ce repo. Aucune reinstallation n'est necessaire pour une installation locale : le cache se met a jour au redemarrage de l'app.
+Edite directement les fichiers dans `coach/skills/`, puis committe dans ce repo. Aucune reinstallation n'est necessaire pour une installation locale : les fichiers sont relus à la session suivante.
+
+Pour Claude sur iPhone et Codex, il faut aussi redéployer le connecteur : voir [la doc](docs/fonctionnement-systeme.md#le-piège--un-skill-existe-à-deux-endroits).
