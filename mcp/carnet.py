@@ -1,4 +1,4 @@
-"""Accès sûr au dossier du carnet d'entraînement (notes .md et .csv), sans suppression.
+"""Accès sûr au dossier du carnet d'entraînement (notes .md et .csv).
 
 Les chemins sont relatifs à la racine, au format POSIX, et renvoyés en NFC. Les fichiers
 cachés et les liens symboliques ne sont jamais suivis. Les écritures sont atomiques.
@@ -307,3 +307,21 @@ class Carnet:
                 temp.unlink(missing_ok=True)
             _sync_dir(file.parent)
         return {"path": rel, "version": _version(data)}
+
+    @_guard
+    def delete_session(self, path: str, version: str) -> dict:
+        """Supprime uniquement une note de séance Markdown datée, après contrôle de version."""
+        stale = CarnetError("La note a changé depuis ta lecture : relis-la avec read_note et recommence.")
+        with self._lock:
+            file, rel = self._note(path)
+            if not rel.lower().endswith(".md") or _session_date(rel) is None:
+                raise CarnetError("Seules les notes Markdown de séances datées peuvent être supprimées.")
+            current = _read_bytes(file)
+            if _version(current) != version:
+                raise stale
+            # Revalider juste avant de supprimer, comme pour edit_note.
+            if _version(_read_bytes(file)) != version:
+                raise stale
+            file.unlink()
+            _sync_dir(file.parent)
+        return {"path": rel, "deleted": True}

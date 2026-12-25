@@ -154,7 +154,7 @@ sequenceDiagram
 
 Le connecteur « Coach » est un petit programme sur ton serveur, allumé en permanence, même quand ton Mac est éteint. Il suit un standard appelé **MCP** (une prise commune entre une IA et un outil), que Claude et Codex comprennent tous les deux.
 
-Il propose 11 outils, c'est-à-dire 11 actions que l'IA peut demander :
+Il propose 12 outils, c'est-à-dire 12 actions que l'IA peut demander :
 
 | Outil | Ce qu'il fait |
 |---|---|
@@ -165,8 +165,9 @@ Il propose 11 outils, c'est-à-dire 11 actions que l'IA peut demander :
 | `get_wellness` | Forme, fatigue, sommeil, fréquence cardiaque de repos |
 | `list_notes`, `read_note`, `search_notes` | Trouver et lire tes notes |
 | `create_note`, `edit_note` | Créer ou modifier une note |
+| `delete_session` | Supprimer une note de séance non réalisée sur demande explicite |
 
-**Ce qu'il ne peut pas faire :** supprimer, déplacer ou renommer une note, sortir du dossier du carnet, modifier tes données Garmin.
+**Ce qu'il ne peut pas faire :** supprimer une note autre qu'une séance datée au format Markdown, déplacer ou renommer une note, sortir du dossier du carnet, modifier tes données Garmin.
 
 ### Comment le connecteur détecte une note modifiée depuis sa lecture
 
@@ -184,6 +185,8 @@ flowchart TD
 ```
 
 Si les versions correspondent, `edit_note` peut remplacer un passage qui apparaît une seule fois dans la note, y compris le texte entier. Le serveur vérifie la version. Le coach a pour consigne d'écrire uniquement à ta demande ou avec ton accord. Tu peux aussi régler Claude pour confirmer chaque écriture.
+
+Pour une séance non réalisée, demande explicitement sa suppression. `delete_session` exige également la version obtenue avec `read_note`. Le profil et le programme sont protégés, et les activités Garmin / intervals.icu ne sont pas modifiées. La suppression du fichier se propage à tes appareils ; une récupération dépend des sauvegardes disponibles.
 
 ---
 

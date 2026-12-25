@@ -33,6 +33,7 @@ Avec `CARNET_DIR` :
 | `search_notes` | cherche un texte, sans tenir compte de la casse ni des accents |
 | `create_note` | crée une note, refusé si elle existe déjà |
 | `edit_note` | remplace un passage présent une seule fois |
+| `delete_session` | supprime une seule note de séance datée non réalisée, sur demande explicite |
 
 Avec `GUIDES_DIR` : `get_coach_guide` renvoie les consignes du coach pour un
 sujet (`coach`, `cardio`, `seance`, `methodes`, `nutrition`, `analyse-seances`,
@@ -40,11 +41,28 @@ sujet (`coach`, `cardio`, `seance`, `methodes`, `nutrition`, `analyse-seances`,
 
 Règles du carnet :
 
-- aucune suppression, aucun déplacement ni renommage ;
-- `edit_note` exige la `version` de la dernière lecture : si la note a changé
-  entre-temps, la modification est refusée ;
+- aucun déplacement ni renommage ; seuls les fichiers Markdown de séances datées peuvent être supprimés ;
+- `edit_note` et `delete_session` exigent la `version` de la dernière lecture : si la note a changé
+  entre-temps, l'opération est refusée ;
+- `delete_session` ne touche ni au profil, ni au programme, ni aux fichiers CSV, ni aux activités
+  intervals.icu/Garmin. La suppression du fichier est définitive et synchronisée via LiveSync ;
+  une restauration éventuelle dépend des sauvegardes disponibles ;
 - seuls les fichiers `.md` et `.csv` (1 Mo au maximum), jamais les fichiers
   cachés ni les liens symboliques.
+
+### Compatibilité des connecteurs (mobile et ordinateur)
+
+Les outils du carnet renvoient le résultat sous forme de texte JSON, avec un schéma
+MCP de sortie explicite (`result`, chaîne de caractères), comme `get_training_context`.
+Le texte reste également disponible dans le bloc `content` standard du protocole.
+Un retour Python `dict` non typé n'exposait pas de schéma de sortie FastMCP ; certains
+clients peuvent alors afficher `{}` malgré un contenu texte valide.
+
+Pour modifier ou supprimer une séance, lire avec `read_note` et récupérer les clés
+`content` et `version` du JSON. Exemple de demande : « Supprime ma séance de course du 25 décembre,
+je ne l'ai finalement pas faite. » Le coach identifie la note, vérifie la version et appelle
+`delete_session` sur ce chemin précis. Il ne supprime pas automatiquement une séance simplement
+parce qu'elle est annulée.
 
 ## Configuration
 

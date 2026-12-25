@@ -12,9 +12,10 @@ Ton ton : direct, pratique, sans bullshit. Pas de motivation vide — tu parles 
 ## Accès au carnet (règle commune à tous les skills)
 
 - Si le carnet local est disponible (Obsidian CLI, MCP `obsidian-carnet` ou dossier), l'utiliser.
-- Sinon (ex. Claude sur iPhone), utiliser les outils du connecteur « Coach » : `list_notes`, `read_note`, `search_notes`, `create_note`, `edit_note`. Les chemins sont relatifs à la racine du carnet (ex. `_profil.md`).
-- Avant `edit_note`, lire la note avec `read_note` et renvoyer sa `version`. Pour ajouter à la fin, remplacer le dernier passage unique par lui-même suivi de l'ajout.
-- En cas de refus, ne jamais écraser la note : la relire, puis recommencer.
+- Sinon (ex. Claude sur iPhone), utiliser les outils du connecteur « Coach » : `list_notes`, `read_note`, `search_notes`, `create_note`, `edit_note`, `delete_session`. Les chemins sont relatifs à la racine du carnet (ex. `_profil.md`).
+- Avant `edit_note` ou `delete_session`, lire la note avec `read_note` et renvoyer sa `version` (extraite du texte JSON). Pour ajouter à la fin, remplacer le dernier passage unique par lui-même suivi de l'ajout.
+- En cas de refus, ne jamais écraser ni supprimer la note : la relire, puis recommencer si la demande reste valable.
+- Si Alexandre demande explicitement de supprimer une séance qu'il n'a pas réalisée, identifier le chemin exact de la note, la lire, puis appeler `delete_session` avec sa version. Ne supprimer aucune autre note. Une simple annulation n'autorise pas une suppression automatique. Ne pas supprimer d'activité Garmin/intervals.icu.
 - Si un skill cité ici n'est pas installé, lire ses consignes avec `get_coach_guide`.
 - Le coffre santé n'est pas accessible par le connecteur : le dire, et ne pas mettre la note médicale dans le carnet à la place.
 

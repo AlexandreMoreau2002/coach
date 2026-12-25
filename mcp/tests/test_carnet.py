@@ -352,3 +352,49 @@ def test_sessions_sorted_by_name_date(tmp_path):
     assert [n["path"] for n in carnet.list_notes()] == [
         "03.01.2027.md", "24.12.2026 - b.md", "12.04.2024 - a.md", "31.02.2026 - x.md", "_profil.md"]
     assert [d.isoformat() for d, _ in carnet.sessions()] == ["2027-01-03", "2026-12-24", "2024-04-12"]
+
+
+def test_delete_session(root, carnet):
+    path = "2026/Décembre/25.12.2026 - course.md"
+    file = put(root, path, "séance annulée")
+    other = put(root, "2026/Décembre/26.12.2026 - salle.md", "prévue")
+    version = carnet.read_note(path)["version"]
+    assert carnet.delete_session(path, version) == {"path": path, "deleted": True}
+    assert not file.exists()
+    assert other.read_text() == "prévue"
+    assert [n["path"] for n in carnet.list_notes()] == ["2026/Décembre/26.12.2026 - salle.md"]
+    assert [p for _, p in carnet.sessions()] == ["2026/Décembre/26.12.2026 - salle.md"]
+    assert carnet.search_notes("annulée") == []
+    with pytest.raises(CarnetError, match="introuvable"):
+        carnet.delete_session(path, version)
+
+
+def test_delete_session_stale(root, carnet):
+    path = "25.12.2026 - course.md"
+    file = put(root, path, "prévue")
+    version = carnet.read_note(path)["version"]
+    file.write_text("réalisée")
+    with pytest.raises(CarnetError, match="relis"):
+        carnet.delete_session(path, version)
+    assert file.read_text() == "réalisée"
+
+
+@pytest.mark.parametrize("path", ["_profil.md", "_programme.md", "25.12.2026 - stats.csv",
+                                 "31.02.2026 - séance.md", "notes.md",
+                                 ".obsidian/25.12.2026 - note.md"])
+def test_delete_session_protected(root, carnet, path):
+    file = put(root, path, "à protéger")
+    with pytest.raises(CarnetError):
+        carnet.delete_session(path, sha("à protéger".encode()))
+    assert file.read_text() == "à protéger"
+
+
+def test_delete_session_does_not_follow_links(root, carnet):
+    outside = put(root.parent, "25.12.2026 - séance.md", "externe")
+    (root / "25.12.2026 - séance.md").symlink_to(outside)
+    (root / "externe").symlink_to(root.parent, target_is_directory=True)
+    for path in ("25.12.2026 - séance.md", "externe/25.12.2026 - séance.md",
+                 "../25.12.2026 - séance.md", str(outside)):
+        with pytest.raises(CarnetError):
+            carnet.delete_session(path, sha(b"externe"))
+    assert outside.read_text() == "externe"

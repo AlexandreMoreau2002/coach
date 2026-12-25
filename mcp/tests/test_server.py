@@ -1,4 +1,5 @@
 import os
+import json
 import sys
 import time
 import httpx
@@ -10,7 +11,7 @@ import subprocess
 from pathlib import Path
 
 INTERVALS = {"list_activities", "get_activity", "get_activity_streams", "get_wellness"}
-NOTES = {"get_training_context", "list_notes", "read_note", "search_notes", "create_note", "edit_note"}
+NOTES = {"get_training_context", "list_notes", "read_note", "search_notes", "create_note", "edit_note", "delete_session"}
 GUIDE = {"get_coach_guide"}
 TOPICS = ["coach", "cardio", "seance", "methodes", "nutrition", "analyse-seances", "recherche"]
 
@@ -43,16 +44,18 @@ def test_tool_list(load, tmp_path, carnet, guides):
     server = load(tmp_path if carnet else None, tmp_path if guides else None)
     listed = tools(server)
     assert set(listed) == INTERVALS | (NOTES if carnet else set()) | (GUIDE if guides else set())
-    assert not [n for n in listed if any(w in n for w in ("delete", "remove", "suppr", "move", "rename"))]
+    assert {n for n in listed if any(w in n for w in ("delete", "remove", "suppr", "move", "rename"))} == ({"delete_session"} if carnet else set())
 
 
 def test_annotations_and_descriptions(load, tmp_path):
     listed = tools(load(tmp_path, tmp_path))
     for name, tool in listed.items():
         assert tool.description
-        assert tool.annotations.readOnlyHint is (name not in {"create_note", "edit_note"}), name
+        assert tool.annotations.readOnlyHint is (name not in {"create_note", "edit_note", "delete_session"}), name
     assert listed["create_note"].annotations.destructiveHint is False
     assert listed["edit_note"].annotations.destructiveHint is True
+    assert listed["delete_session"].annotations.destructiveHint is True
+    assert listed["delete_session"].annotations.idempotentHint is False
     assert listed["get_coach_guide"].inputSchema["properties"]["topic"]["enum"] == TOPICS
     assert listed["get_coach_guide"].inputSchema["properties"]["topic"]["default"] == "coach"
 
@@ -114,6 +117,82 @@ def test_note_tools_delegate(load, tmp_path):
     assert "s/a.md" in str(call(server, "search_notes", query="DEUX"))
     with pytest.raises(Exception, match="existe déjà"):
         call(server, "create_note", path="s/a.md", content="x")
+
+
+def test_note_tool_output_schemas(load, tmp_path):
+    server = load(tmp_path)
+    for name in NOTES - {"get_training_context"}:
+        schema = tools(server)[name].outputSchema
+        assert schema["type"] == "object"
+        assert schema["properties"]["result"]["type"] == "string"
+        assert "result" in schema["required"]
+
+
+def test_note_tools_http_roundtrip(tmp_path):
+    # Exercise the actual stateless HTTP MCP transport used by the mobile client.
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    secret = "test-note-roundtrip"
+    root = Path(__file__).resolve().parents[1]
+    env = {**os.environ, "MCP_SECRET": secret, "PORT": str(port),
+           "CARNET_DIR": str(tmp_path), "GUIDES_DIR": ""}
+    process = subprocess.Popen([sys.executable, "server.py"], cwd=root, env=env,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    url = f"http://127.0.0.1:{port}/mcp/{secret}"
+    headers = {"Accept": "application/json, text/event-stream"}
+
+    def rpc(method, params=None):
+        body = {"jsonrpc": "2.0", "id": 1, "method": method}
+        if params is not None:
+            body["params"] = params
+        response = httpx.post(url, headers=headers, json=body, trust_env=False)
+        response.raise_for_status()
+        if response.headers["content-type"].startswith("application/json"):
+            return response.json()["result"]
+        return next(json.loads(line.removeprefix("data: "))["result"]
+                    for line in response.text.splitlines() if line.startswith("data: "))
+
+    def tool(name, **args):
+        return rpc("tools/call", {"name": name, "arguments": args})
+
+    def result(name, **args):
+        payload = tool(name, **args)
+        assert not payload.get("isError"), payload
+        data = json.loads(payload["structuredContent"]["result"])
+        assert data == json.loads(payload["content"][0]["text"])
+        return data
+
+    try:
+        for _ in range(100):
+            try:
+                listed = {t["name"]: t for t in rpc("tools/list")["tools"]}
+                break
+            except httpx.ConnectError:
+                time.sleep(0.1)
+        else:
+            pytest.fail("MCP HTTP indisponible")
+        assert "delete_session" in listed
+        assert listed["read_note"]["outputSchema"]["properties"]["result"]["type"] == "string"
+        path = "2026/Décembre/25.12.2026 - séance.md"
+        text = "# Échauffement\r\n- [ ] Leg curl\n"
+        created = result("create_note", path=path, content=text)
+        note = result("read_note", path=path)
+        assert note == {"path": path, "content": text, "version": created["version"]}
+        assert result("list_notes")[0]["path"] == path
+        assert result("search_notes", query="leg curl")[0]["path"] == path
+        updated = result("edit_note", path=path, old_text="Leg curl", new_text="Leg extension",
+                         version=note["version"])
+        assert tool("delete_session", path=path, version=note["version"])["isError"]
+        assert result("read_note", path=path)["version"] == updated["version"]
+        assert result("delete_session", path=path, version=updated["version"]) == {
+            "path": path, "deleted": True}
+        assert result("list_notes") == []
+        assert result("search_notes", query="Leg extension") == []
+        assert tool("read_note", path=path)["isError"]
+    finally:
+        process.terminate()
+        process.wait(timeout=10)
 
 
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
