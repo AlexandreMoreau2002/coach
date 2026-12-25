@@ -1,6 +1,6 @@
 # Guide de test manuel du carnet synchronisé
 
-État au 2026-12-24 : le serveur contient une copie du vrai carnet et a été vérifié avec un second appareil simulé (contenu identique, écriture dans les deux sens, restaurations GitHub et hors site). **Le plugin sur iPhone et Mac reste à tester.** Le carnet iCloud n'a pas été modifié.
+Pour suivre une note du connecteur « Coach » à Obsidian, voir [le fonctionnement du coach](../../../docs/fonctionnement-systeme.md). Le serveur a été testé avec un appareil simulé. Sur un appareil déjà configuré, passe directement aux scénarios.
 
 ## Démarrage rapide : brancher un appareil
 
@@ -28,8 +28,8 @@ Adresse expirée : relancer `carnet-setup.sh base carnet CONTENEUR_COUCHDB HOTE`
 
 ## Règles de sécurité
 
-- Le vrai carnet iCloud n'est **jamais supprimé** pendant les tests.
-- Le vrai carnet iCloud n'est **jamais ouvert avec le plugin LiveSync**.
+- Si l'ancien coffre iCloud existe encore, garde-le intact pendant les tests.
+- Active LiveSync uniquement dans le nouveau coffre `carnet`.
 - On teste dans un **nouveau coffre vide, hors iCloud**. Le serveur contient une copie du carnet.
 - Tant qu'un appareil utilise encore le coffre iCloud, ce qu'il y écrit n'arrive pas sur le serveur : n'écrire que d'un côté.
 - Tu saisis toi-même les mots de passe et phrases secrètes. Ne les colle ni dans une conversation, ni dans ce repo.
@@ -40,12 +40,12 @@ Adresse expirée : relancer `carnet-setup.sh base carnet CONTENEUR_COUCHDB HOTE`
 - [ ] Une sauvegarde du carnet existe et une restauration a été vérifiée.
 - [ ] CouchDB et le client LiveSync tournent, en HTTPS (par exemple `https://couch.example.com`).
 - [ ] Tu as récupéré l'adresse de configuration des appareils et sa phrase secrète, rangées dans ton gestionnaire de mots de passe.
-- [ ] Le connecteur « Coach » de l'app Claude utilise la nouvelle URL.
+- [ ] Le connecteur « Coach » de l'app Claude utilise la même adresse privée que Codex.
 
 ### Préparer les appareils
 
 1. iPhone : nouveau coffre `carnet`, **sans iCloud**.
-2. Mac : nouveau coffre `carnet d'entrainement` dans `~/Obsidian` (pas dans Bureau ni Documents).
+2. Mac : nouveau coffre `carnet` dans `~/Obsidian` (pas dans Bureau ni Documents).
 3. Sur chacun, suivre le démarrage rapide ci-dessus. Supprimer les notes d'essai à la fin.
 
 ## Scénarios
@@ -118,10 +118,10 @@ La sauvegarde tourne chaque heure (minute 17).
 
 1. Attendre ou lancer une sauvegarde, puis noter l'heure.
 2. Cloner le repo privé dans un **dossier neuf et vide**, hors iCloud et hors coffre.
-3. Copier le dossier du coffre à côté, puis comparer :
+3. Copier le dossier du coffre à côté, puis comparer depuis la racine du dépôt `coach` :
 
 ```bash
-python3 scripts/compare-carnet.py DOSSIER_REFERENCE DOSSIER_CLONE
+python3 mcp/scripts/compare-carnet.py DOSSIER_REFERENCE DOSSIER_CLONE
 ```
 
 Attendu : `IDENTIQUES : N fichiers`.
@@ -158,9 +158,9 @@ Attendu : consignes, profil, programme, note du jour et dernière activité sont
 - [ ] Aucune version perdue dans le scénario 5
 - [ ] Aucun doublon avec les accents
 - [ ] Restauration identique depuis GitHub seul, puis depuis restic seul
-- [ ] Requêtes de `http/carnet-livesync.http` conformes, mauvais secret en 404
+- [ ] Requêtes de `mcp/http/carnet-livesync.http` conformes, mauvais secret en 404
 - [ ] Les logs d'accès n'enregistrent pas le chemin secret
-- [ ] Le vrai carnet iCloud est intact
+- [ ] Les notes de l’ancien coffre ont été comparées si celui-ci est encore disponible
 - [ ] Aucun secret dans le repo ni dans une conversation
 
-**On n'abandonne le coffre iCloud que si tout est coché.** Il reste intact au moins 30 jours.
+Si l'ancien coffre iCloud est encore présent, compare les deux copies avant de le retirer. Suis [les étapes de vérification](mac-travail.md#5-comparer-avec-lancien-coffre).

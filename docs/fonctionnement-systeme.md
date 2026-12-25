@@ -4,15 +4,17 @@
 
 **Pressé ?** Lis les parties 1 et 2, puis garde la partie 10 (« En cas de panne ») sous la main.
 
+👉 Ce signe marque ce que **tu dois faire toi-même**. Tout le reste est automatique ou fait par Claude.
+
 1. [Le système en une minute](#1-le-système-en-une-minute)
 2. [Au quotidien](#2-au-quotidien)
 3. [Où sont mes données](#3-où-sont-mes-données)
 4. [La synchro du carnet](#4-la-synchro-du-carnet)
-5. [Le connecteur](#5-le-connecteur)
+5. [Le connecteur « Coach »](#5-le-connecteur--coach-)
 6. [Claude et Codex](#6-claude-et-codex)
-7. [Les skills](#7-les-skills)
-8. [Versionning et sauvegardes](#8-versionning-et-sauvegardes)
-9. [Exemples concrets](#9-exemples-concrets)
+7. [Les skills, et comment les modifier](#7-les-skills-et-comment-les-modifier)
+8. [Historique et sauvegardes](#8-historique-et-sauvegardes)
+9. [Parcours complets](#9-parcours-complets)
 10. [En cas de panne](#10-en-cas-de-panne)
 11. [Sécurité](#11-sécurité)
 12. [Ce qui reste à faire](#12-ce-qui-reste-à-faire)
@@ -22,14 +24,23 @@
 
 ## 1. Le système en une minute
 
-Il y a quatre choses à retenir :
+Qui fait quoi :
 
-| Brique | Image | Rôle |
+| Brique | Son rôle | Image |
 |---|---|---|
-| **Le carnet** (Obsidian) | Un cahier | Tes séances, ton programme, ton profil |
-| **La montre** (Garmin, puis intervals.icu) | Un chronomètre | Tes stats : allure, fréquence cardiaque, sommeil |
-| **Les skills** (ce dépôt) | Un mode d'emploi | Comment le coach doit réfléchir et écrire |
-| **Le connecteur** (sur ton serveur) | Un guichet | Donne les trois à Claude et à Codex |
+| **Les skills** | **La méthode** : comment le coach réfléchit, questionne et écrit | Un mode d'emploi |
+| **Le connecteur « Coach »** (MCP) | **L'accès** : il apporte à l'IA tes notes, tes stats et la méthode | Un guichet |
+| **Les fichiers `.md`** | **La mémoire** : ton profil, ton programme, tes séances | Un cahier |
+| **Obsidian** | **L'app** pour lire et remplir ces fichiers | Le stylo et les lunettes |
+| **Garmin et intervals.icu** | **Les stats** : allure, fréquence cardiaque, sommeil | Un chronomètre |
+
+Un fichier `.md` est un simple fichier texte. Obsidian l'affiche joliment, mais tes notes existent sans lui.
+
+La mémoire est à trois endroits, chacun avec son utilité :
+
+- **la copie centrale**, sur ton serveur : c'est elle que lit le coach ;
+- **une copie sur chaque appareil** : c'est elle que tu remplis, même sans réseau ;
+- **l'historique sur GitHub**, privé : il sert à revenir en arrière.
 
 ```mermaid
 flowchart LR
@@ -42,7 +53,7 @@ flowchart LR
     end
     subgraph serveur["Ton serveur"]
         sync["Synchro<br/>LiveSync"] <--> notes["Carnet<br/>fichiers .md"]
-        notes <--> connecteur["Connecteur<br/>MCP"]
+        notes <--> connecteur["Connecteur<br/>« Coach »"]
         guides["Copie des skills"] --> connecteur
     end
     subgraph ia["Ton coach"]
@@ -54,10 +65,10 @@ flowchart LR
     intervals --> connecteur
     connecteur <--> claude
     connecteur <--> codex
-    notes --> github["Sauvegardes"]
+    notes --> github["Historique et<br/>sauvegardes"]
 ```
 
-Claude et Codex ne stockent pas ton carnet : ils viennent le lire au guichet quand tu leur parles.
+Quand tu demandes une séance, le connecteur transmet à Claude ou Codex les éléments du carnet utiles à ta demande. Claude Code peut aussi lire la copie locale du Mac.
 
 ---
 
@@ -65,12 +76,12 @@ Claude et Codex ne stockent pas ton carnet : ils viennent le lire au guichet qua
 
 | Tu veux | Tu fais |
 |---|---|
-| Préparer une séance | Dis « coach » et réponds aux 3 questions |
-| Remplir ta séance | Écris dans Obsidian, même sans réseau |
-| Faire le bilan | Ouvre Obsidian quelques secondes, puis dis « coach, check ma séance » avec ton ressenti |
-| Voir ce que Claude a écrit | Ouvre Obsidian, la note arrive |
+| Préparer une séance | 👉 Dis « coach, prépare ma séance de salle » ou « coach, prépare ma course » et réponds aux 3 questions |
+| Remplir ta séance | 👉 Écris dans Obsidian, même sans réseau |
+| Faire le bilan | 👉 Ouvre Obsidian quelques secondes, puis dis « coach, check ma séance » avec ton ressenti |
+| Voir ce que Claude a écrit | 👉 Ouvre Obsidian, la note arrive |
 
-**Trois réflexes :**
+👉 **Trois réflexes :**
 
 1. **Sur iPhone, ouvre Obsidian avant de parler au coach.** La synchro ne tourne que quand l'app est ouverte.
 2. **Écris uniquement dans le coffre `carnet`**, jamais dans l'ancien coffre iCloud.
@@ -85,17 +96,19 @@ Claude et Codex ne stockent pas ton carnet : ils viennent le lire au guichet qua
 | Notes du carnet | Une copie complète sur chaque appareil, une sur le serveur | Toi, et Claude ou Codex par le connecteur |
 | Notes en transit | Base CouchDB du serveur, chiffrées | Personne sans la phrase secrète |
 | Stats de sport et sommeil | Garmin Connect, puis intervals.icu | Toi, et le connecteur (lecture seule) |
-| Skills | Ce dépôt, public sur GitHub | Tout le monde : jamais de donnée perso ici |
+| Skills et code du connecteur | Ce dépôt, public sur GitHub | Tout le monde : jamais de donnée perso ici |
 | Sauvegardes du carnet | Dépôt GitHub privé et sauvegarde chiffrée hors du serveur | Toi |
-| Notes médicales | `Coffre obsidian/santé`, dans iCloud | Toi. **Le connecteur n'y a pas accès** |
+| Notes médicales | `coffre de santé séparé`, dans iCloud | Toi. **Le connecteur n'y a pas accès** |
 
 Les emplacements utiles :
 
 ```text
 Sur le Mac
   ~/Obsidian/carnet/              ton carnet, dans Obsidian
-  ~/claude-plugins/coach/         les skills (ce dépôt)
-  ~/Desktop/dev/intervals-mcp/    le code du connecteur
+  ~/claude-plugins/coach/         ce dépôt :
+      skills/                       la méthode
+      mcp/                          le connecteur, ses tests, son déploiement
+      docs/                         cette doc
   ~/.codex/skills/                les petits skills de Codex
   ~/.config/coach-mcp/            le lanceur de Codex et l'adresse secrète
 
@@ -130,16 +143,18 @@ sequenceDiagram
 - **CouchDB** est la boîte aux lettres : elle reçoit et redistribue des paquets chiffrés.
 - **Le client LiveSync** est le facteur : il ouvre les paquets et en fait de vrais fichiers `.md`.
 - Le chemin marche dans l'autre sens : une note écrite par Claude part vers tes appareils.
-- En test, un changement passe en 1 seconde environ quand tout est ouvert.
+- Lors du test, la note a atteint la base du serveur en une seconde. Sur le Mac, elle est arrivée après la reprise de LiveSync dans Obsidian.
 - Les réglages d'Obsidian (thème, plugins) ne sont pas synchronisés, seulement les notes.
 
 **Deux modifications en même temps ?** Évite de modifier la même note à deux endroits avant qu'elle soit synchronisée. En cas de conflit, c'est dans Obsidian que tu tranches.
 
 ---
 
-## 5. Le connecteur
+## 5. Le connecteur « Coach »
 
-Le connecteur (« intervals » dans Claude) est un petit programme sur ton serveur, allumé en permanence, même quand ton Mac est éteint. Il suit un standard appelé **MCP**, que Claude et Codex comprennent tous les deux.
+Le connecteur « Coach » est un petit programme sur ton serveur, allumé en permanence, même quand ton Mac est éteint. Il suit un standard appelé **MCP** (une prise commune entre une IA et un outil), que Claude et Codex comprennent tous les deux.
+
+Il propose 11 outils, c'est-à-dire 11 actions que l'IA peut demander :
 
 | Outil | Ce qu'il fait |
 |---|---|
@@ -153,9 +168,9 @@ Le connecteur (« intervals » dans Claude) est un petit programme sur ton serve
 
 **Ce qu'il ne peut pas faire :** supprimer, déplacer ou renommer une note, sortir du dossier du carnet, modifier tes données Garmin.
 
-### Pourquoi il ne peut pas écraser ton texte
+### Comment le connecteur détecte une note modifiée depuis sa lecture
 
-Chaque lecture donne un numéro de version, une sorte d'empreinte de la note. Pour modifier, il faut rendre ce numéro.
+Quand Claude lit une note avec `read_note`, le connecteur lui donne aussi une empreinte du texte, appelée `version`. Quand Claude demande une modification avec `edit_note`, il renvoie cette empreinte. Le connecteur la compare à celle du texte actuel.
 
 ```mermaid
 flowchart TD
@@ -164,11 +179,11 @@ flowchart TD
     C -- non --> Z["Rien n'est écrit"]
     C -- oui --> D{"La note a changé<br/>depuis la lecture ?"}
     D -- non --> E["Modification enregistrée<br/>puis synchronisée"]
-    D -- oui --> F["Refus : ton texte est gardé"]
+    D -- oui --> F["Modification refusée<br/>Claude doit relire la note"]
     F --> A
 ```
 
-Le contrôle de version est imposé par le serveur. Demander ton accord est une consigne donnée au coach : tu peux donc aussi régler Claude pour confirmer chaque écriture.
+Si les versions correspondent, `edit_note` peut remplacer un passage qui apparaît une seule fois dans la note, y compris le texte entier. Le serveur vérifie la version. Le coach a pour consigne d'écrire uniquement à ta demande ou avec ton accord. Tu peux aussi régler Claude pour confirmer chaque écriture.
 
 ---
 
@@ -185,7 +200,7 @@ flowchart TD
         cc["Claude Code"]
         cx["Codex"]
     end
-    app --> mcp["Connecteur<br/>sur le serveur"]
+    app --> mcp["Connecteur « Coach »<br/>sur le serveur"]
     cx --> lanceur["Lanceur local<br/>lit l'adresse secrète"] --> mcp
     cc --> plugin["Plugin coach<br/>ce dépôt"]
     plugin --> local["Carnet local<br/>~/Obsidian/carnet"]
@@ -204,13 +219,13 @@ flowchart TD
 
 **Claude Code** lit directement ce dossier : un skill modifié ici est pris en compte à la session suivante, sans réinstallation. Attention, son accès local au carnet (`obsidian-carnet`, déclaré dans `.mcp.json`) sait, lui, supprimer et déplacer des notes.
 
-**Codex** a ses propres fichiers dans `~/.codex/skills/` (`coach`, `seance`, `analyse-seances`, `recherche`, `coach-entrainement`). Ils sont courts et disent surtout : « demande les consignes au connecteur ». Pas besoin de recopier tes skills dedans. Son lanceur garde l'adresse secrète hors de `config.toml`, qui est versionné.
+**Codex** a ses propres fichiers dans `~/.codex/skills/` (`coach`, `seance`, `analyse-seances`, `recherche`, `coach-entrainement`). Ils sont courts et disent surtout : « demande les consignes au connecteur ». Pas besoin de recopier tes skills dedans. Son lanceur garde l'adresse secrète hors de `config.toml`, qui est versionné. Dans Codex, le connecteur s'appelle `coach`.
 
 **ChatGPT sur téléphone** n'est pas branché et n'a pas été testé.
 
 ---
 
-## 7. Les skills
+## 7. Les skills, et comment les modifier
 
 Un skill est un fichier texte, `skills/<nom>/SKILL.md`, qui explique au coach comment faire une tâche.
 
@@ -238,32 +253,65 @@ flowchart TD
 
 ### Le piège : un skill existe à deux endroits
 
+Le fichier est sur ton Mac, et une copie est sur le serveur. **Déployer**, c'est mettre à jour la copie du serveur.
+
 ```mermaid
 flowchart LR
     edit["Tu modifies<br/>skills/.../SKILL.md"] --> cc["Claude Code sur ce Mac<br/>à jour à la prochaine session"]
-    edit --> commit["git commit"] --> deploy["scripts/deploy-prod.sh<br/>dans intervals-mcp"]
+    edit --> commit["git commit"] --> deploy["mcp/scripts/<br/>deploy-prod.sh"]
     deploy --> srv["Copie du serveur"]
     srv --> tel["Claude iPhone et web, Codex<br/>à jour"]
+    commit --> push["git push"] --> gh["GitHub<br/>historique seulement"]
 ```
 
-Tant que tu n'as pas commité **et** redéployé, ton iPhone et Codex utilisent l'ancienne version. Pousser sur GitHub ne suffit pas. Le script refuse de partir si un skill n'est pas commité.
+Tant que tu n'as pas commité **et** déployé, ton iPhone et Codex utilisent l'ancienne version. Pousser sur GitHub ne suffit pas.
+
+### Modifier un skill
+
+👉 Le plus simple : demande à Claude Code « modifie le skill seance pour…, puis déploie ». À la main :
 
 ```bash
-cd ~/Desktop/dev/intervals-mcp && scripts/deploy-prod.sh
+cd ~/claude-plugins/coach
+# Modifie skills/seance/SKILL.md, puis essaie sur le Mac dans une nouvelle session.
+git add skills/seance/SKILL.md
+git diff --cached -- skills/seance/SKILL.md
+git commit -m "feat(seance): ajouter un échauffement" -- skills/seance/SKILL.md
+git push
+mcp/scripts/deploy-prod.sh
 ```
+
+Le script affiche « Déploiement … lancé ». Le serveur poursuit l'installation en arrière-plan. Une fois le connecteur redémarré, ouvre une **nouvelle** conversation pour vérifier le changement.
+
+### Modifier le connecteur
+
+Même dépôt et même script. On lance simplement les tests avant de commiter :
+
+```bash
+cd ~/claude-plugins/coach
+uv run --no-project --python 3.12 --with pytest --with 'mcp>=1.2,<2' --with 'httpx>=0.27' python -m pytest -q mcp/tests
+```
+
+Le code est dans `mcp/server.py` (les outils) et `mcp/carnet.py` (l'accès au carnet).
+
+### Ce que fait le script de déploiement
+
+1. Il refuse de partir s'il reste une modification non commitée dans le dépôt.
+2. Il envoie au serveur le dernier commit : le connecteur et les 7 skills, ensemble.
+3. Le serveur reconstruit le connecteur et le redémarre. Le carnet n'est pas touché.
+
+**Revenir en arrière :** annule le commit fautif avec `git revert`, puis relance le script.
 
 ---
 
-## 8. Versionning et sauvegardes
+## 8. Historique et sauvegardes
 
 **Versionner**, c'est garder chaque ancienne version. **Synchroniser**, c'est avoir la même chose partout. La synchro ne protège pas d'une erreur : elle la recopie. C'est l'historique qui te sauve.
 
-### Quatre dépôts, quatre rôles
+### Trois dépôts, trois rôles
 
 | Dépôt GitHub | Contenu | Visibilité | Qui enregistre |
 |---|---|---|---|
-| `coach` | Skills, plugin, cette doc | Public | Toi ou Claude, à la main |
-| `intervals-mcp` | Code du connecteur et de la synchro | Public | Toi ou Claude, à la main |
+| `coach` | Skills, plugin, connecteur, cette doc | Public | Toi ou Claude, à la main |
 | `carnet-entrainement` | Historique de tes notes | **Privé** | Le serveur, tout seul |
 | `config` | Réglages de Claude et Codex, doc du serveur | **Privé** | Toi ou Claude, à la main |
 
@@ -289,13 +337,44 @@ flowchart LR
 
 ---
 
-## 9. Exemples concrets
+## 9. Parcours complets
 
-### Exemple 1 : le bilan d'une course
+### Parcours 1 : une séance de salle
 
-Tu rentres d'un footing de 8 km. Ta montre se synchronise et tu ouvres Obsidian.
+```mermaid
+sequenceDiagram
+    actor Toi
+    participant O as Obsidian
+    participant C as Claude
+    participant K as Connecteur
+    participant N as Carnet du serveur
+    Toi->>C: coach, prépare ma séance de salle
+    C->>K: contexte d'entraînement
+    K->>N: profil, programme, séances
+    K-->>C: tout en une fois
+    C->>Toi: 3 questions, une par une
+    Toi->>C: en forme, rien à signaler, 1 h
+    C->>K: crée la note de la séance
+    K->>N: nouveau fichier .md
+    N-->>O: la note arrive par la synchro
+    Toi->>O: à la salle, tu remplis tes charges
+    O-->>N: tes charges repartent au serveur
+    Toi->>C: check ma séance + ressenti
+    C->>K: lit la note
+    C-->>Toi: retour court, et « je l'écris ? »
+    Toi->>C: oui
+    C->>K: modifie la note, avec sa version
+    K->>N: bilan ajouté
+```
 
-> **Toi :** coach, check ma course. Jambes lourdes au début, bien ensuite.
+1. 👉 **La demande.** Dis « coach, prépare ma séance de salle » et réponds aux 3 questions sur ta forme, tes douleurs et le temps disponible.
+2. **La préparation.** Le coach choisit les exercices d'après ton programme et tes dernières charges, puis crée `2026/Décembre/30.12.2026 - salle dos.md` avec des cases à cocher et des blancs.
+3. 👉 **La séance.** Ouvre Obsidian : la note arrive. Coche et remplis tes charges. Sans réseau, ça marche aussi.
+4. 👉 **Le retour.** Rouvre Obsidian avec du réseau pour que tes charges partent.
+5. 👉 **Le bilan.** Dis « coach, check ma séance, dernière série trop lourde ».
+6. **La réponse.** Le coach lit **tes charges dans la note** (la montre ne les connaît pas), te fait un retour court et demande avant d'écrire.
+
+### Parcours 2 : une course à pied
 
 ```mermaid
 sequenceDiagram
@@ -303,44 +382,47 @@ sequenceDiagram
     participant C as Claude
     participant K as Connecteur
     participant I as intervals.icu
-    participant N as Carnet
-    Toi->>C: check ma course + ressenti
+    participant N as Carnet du serveur
+    Toi->>C: coach, prépare ma course
     C->>K: contexte d'entraînement
     K->>N: profil, programme, séances
-    K->>I: dernières sorties
-    K-->>C: tout en une fois
-    C->>K: détail de la sortie du jour
-    K->>I: allure, fréquence cardiaque
-    K-->>C: les chiffres
-    C-->>Toi: retour court, et « je l'écris dans ta note ? »
+    K-->>C: contexte et stats récentes
+    C->>Toi: 3 questions, une par une
+    Toi->>C: en forme, aucune douleur, 45 min
+    C->>K: crée la note de la course
+    K->>N: séance prévue
+    Note over Toi: tu cours avec la montre
+    Note over I: la montre envoie la sortie<br/>via Garmin Connect
+    Toi->>C: check ma course + ressenti
+    C->>K: contexte et sortie du jour
+    K->>I: distance, allure, fréquence cardiaque
+    K->>N: note prévue, programme
+    K-->>C: les chiffres et la note
+    C-->>Toi: retour court, et « je l'écris ? »
     Toi->>C: oui
     C->>K: modifie la note, avec sa version
     K->>N: bilan ajouté
     Note over N: arrive sur tes appareils
 ```
 
-Si la sortie n'apparaît pas, elle n'est pas encore arrivée sur intervals.icu : attends quelques minutes ou donne un export Garmin.
+1. 👉 **La demande.** Dis « coach, prépare ma course » et réponds aux 3 questions.
+2. **La préparation.** Le coach crée la note : durée, allure visée, consignes.
+3. 👉 **La course.** Lance l'activité sur ta montre. Rien à noter pendant.
+4. **Les stats.** La montre envoie la sortie à Garmin Connect, qui la passe à intervals.icu. C'est automatique.
+5. 👉 **Le bilan.** Ouvre Obsidian quelques secondes, puis dis « coach, check ma course. Jambes lourdes au début, bien ensuite ».
+6. **La réponse.** Le coach compare le prévu, les chiffres et ton ressenti, puis propose d'écrire le bilan.
 
-### Exemple 2 : une séance de muscu
+**La différence avec la salle :** en course, les chiffres viennent de la montre. En salle, ils viennent de ce que tu écris.
 
-1. Avant : « coach ». Tu réponds « en forme, rien à signaler, 1 h ».
-2. Le coach crée `2026/Décembre/30.12.2026 - salle dos.md` avec des cases à cocher.
-3. À la salle, tu ouvres Obsidian : la note arrive. Tu remplis tes charges, même sans réseau.
-4. Après, tu rouvres Obsidian avec du réseau, puis « coach, check ma séance, dernière série trop lourde ».
-5. Le coach lit **tes charges dans la note** (la montre ne les connaît pas) et te propose la suite.
+Si la sortie manque, la synchro peut être en retard ou intervals.icu en panne. 👉 Réessaie dans quelques minutes ou donne au coach un export Garmin.
 
-### Exemple 3 : changer une règle du coach
+### Exemple : changer une règle du coach
 
-Tu veux que le coach propose toujours un échauffement.
+Tu veux que le coach propose toujours un échauffement. C'est **la méthode** qui change : modifie `skills/seance/SKILL.md`, commite et déploie (voir [partie 7](#7-les-skills-et-comment-les-modifier)).
 
-1. Modifie `skills/seance/SKILL.md`, ou demande-le à Claude Code.
-2. Essaie sur le Mac dans une nouvelle session.
-3. Commite, puis lance `scripts/deploy-prod.sh` dans `intervals-mcp`.
-4. Ouvre une nouvelle conversation sur l'iPhone : la règle y est.
+Pour une info **sur toi** (nouvel objectif, matériel), c'est **la mémoire** qui change : 👉 modifie `_profil.md` ou `_programme.md` dans Obsidian. Pas de déploiement, c'est pris en compte dès la synchro.
 
-Pour une info **sur toi** (nouvel objectif, matériel), ne touche pas aux skills : modifie `_profil.md` ou `_programme.md` dans Obsidian. Pas de déploiement, c'est pris en compte dès la synchro.
-
-### Exemple 4 : j'ai effacé une note
+### Exemple : j'ai effacé une note
 
 1. Ne panique pas, et ne vide rien d'autre.
 2. Va sur GitHub, dépôt privé `carnet-entrainement`, et ouvre l'historique (« Commits »).
@@ -358,7 +440,7 @@ flowchart TD
     P["Le coach ne voit pas ce que j'attends"] --> Q{"Il manque quoi ?"}
     Q -- "une note" --> N1{"Obsidian est ouvert<br/>avec du réseau ?"}
     N1 -- non --> N2["Ouvre-le, attends un peu,<br/>redemande"]
-    N1 -- oui --> N3["Vérifie que LiveSync<br/>est actif dans ce coffre"]
+    N1 -- oui --> N3["Quitte et rouvre Obsidian,<br/>puis vérifie que LiveSync est actif"]
     Q -- "une sortie" --> S1{"Elle est dans<br/>Garmin Connect ?"}
     S1 -- non --> S2["Synchronise la montre"]
     S1 -- oui --> S3["Regarde sur intervals.icu,<br/>sinon donne un export"]
@@ -368,20 +450,21 @@ flowchart TD
 | Problème | Conséquence | Quoi faire |
 |---|---|---|
 | Pas de réseau | Tu écris quand même | Rouvrir Obsidian plus tard |
+| Une note n'arrive pas sur le Mac, Obsidian pourtant ouvert | Obsidian peut perdre la connexion, par exemple après une mise en veille | 👉 Quitter Obsidian (Cmd+Q) et le rouvrir |
 | Synchro en panne | Chaque appareil garde sa copie, plus rien ne circule | La relance est tentée chaque heure, sinon demander à Claude Code |
 | Connecteur en panne | Plus de coach sur iPhone ni de stats | Claude Code lit encore le carnet local |
 | intervals.icu en panne | Plus de stats automatiques | Donner un export FIT, GPX ou CSV, ou une capture |
 | Serveur perdu | Plus de synchro ni de coach mobile | Tes notes restent sur tes appareils et dans les sauvegardes |
-| Skill modifié sans effet sur iPhone | Ancienne version sur le serveur | Commiter et redéployer |
+| Skill modifié sans effet sur iPhone | Ancienne version sur le serveur | Commiter, puis `mcp/scripts/deploy-prod.sh` |
 
-La phrase à donner à Claude Code : « le carnet ne se synchronise plus, lis `~/.claude/docs/vps-ovh.md` et regarde ce qui bloque ». Pour le détail technique, voir `docs/carnet-livesync/` dans `intervals-mcp`.
+La phrase à donner à Claude Code : « le carnet ne se synchronise plus, lis `~/.claude/docs/vps-ovh.md` et regarde ce qui bloque ». Pour le détail technique, voir [la doc du connecteur](../mcp/README.md) et [celle de la synchro](../mcp/docs/carnet-livesync/fonctionnement.md).
 
 ---
 
 ## 11. Sécurité
 
 - **L'adresse du connecteur est une clé.** Qui la possède peut lire et modifier ton carnet et lire tes stats. Ne la colle ni dans une conversation, ni dans un dépôt, ni sur une capture d'écran.
-- **Si elle fuite :** demande à Claude Code de changer le secret. Il faut ensuite mettre à jour l'adresse dans Claude **et** dans `~/.config/coach-mcp/` pour Codex.
+- **Si elle fuite :** demande à Claude Code de changer le secret. 👉 Il faut ensuite mettre à jour l'adresse dans Claude **et** dans `~/.config/coach-mcp/` pour Codex.
 - **L'adresse de configuration LiveSync et sa phrase secrète** ouvrent la synchro : garde-les dans ton gestionnaire de mots de passe.
 - **Sur le serveur, les notes sont lisibles en clair.** C'est obligatoire pour que le coach les lise. Quelqu'un qui prendrait le contrôle du serveur pourrait donc les lire.
 - **Ce que le coach lit passe par Anthropic ou OpenAI**, comme le reste de tes conversations.
@@ -393,13 +476,15 @@ La phrase à donner à Claude Code : « le carnet ne se synchronise plus, lis `~
 
 | Élément | État au 25 décembre 2026 |
 |---|---|
-| Synchro du Mac perso | Vérifiée : fichiers identiques à ceux du serveur |
+| Connecteur « Coach » sur le serveur | Vérifié : 11 outils, profil, programme et stats lus |
+| Copie des skills sur le serveur | Vérifiée : identique à ce dépôt |
+| Codex | Vérifié dans une vraie conversation : profil, programme et dernière activité lus |
 | Sauvegarde horaire | Vérifiée : passages automatiques réussis |
-| Connecteur dans Claude | Vérifié depuis l'app Mac |
-| Codex | Le lanceur répond et voit les 11 outils. « coach » dans une vraie conversation Codex : à essayer |
-| iPhone | À confirmer par toi : synchro et « coach » dans l'app Claude |
-| Mac du travail | Suivre `docs/carnet-livesync/mac-travail.md` dans `intervals-mcp`, **avant le 31 décembre 2026 au soir** (l'adresse de configuration expire) |
-| Copie des skills sur le serveur | À jour : redéployée et vérifiée |
+| Écriture d'une note par le connecteur | Vérifiée jusqu'à la base du serveur, en 1 seconde |
+| Synchro du Mac perso | Vérifiée après ouverture du coffre `carnet` dans Obsidian. La note d’essai est arrivée. 👉 Supprime-la toi-même après le contrôle sur iPhone |
+| Nom du connecteur dans Claude | 👉 Le renommer « Coach » dans les réglages de Claude |
+| iPhone | 👉 Ouvre Obsidian, attends la synchro et vérifie que la note d’essai apparaît. Dans Claude, demande « coach, lis mon profil, mon programme et ma dernière activité Garmin sans rien écrire » |
+| Mac du travail | 👉 Suivre [mac-travail.md](../mcp/docs/carnet-livesync/mac-travail.md). L'adresse initiale expire **le 31 décembre 2026 au soir**. Si elle a expiré, demande à Claude sur le Mac perso de générer une nouvelle adresse. |
 
 ---
 
@@ -407,13 +492,17 @@ La phrase à donner à Claude Code : « le carnet ne se synchronise plus, lis `~
 
 | Mot | En clair |
 |---|---|
+| **Connecteur** | Le programme du serveur qui relie l'IA à ton carnet et à tes stats |
 | **Coffre** (vault) | Un dossier de notes ouvert dans Obsidian |
 | **Commit** | Une photo de tes fichiers à un instant donné |
 | **CouchDB** | La base du serveur où passent les notes chiffrées |
 | **Dépôt** (repo) | Un dossier dont Git garde l'historique |
 | **Déployer** | Installer la nouvelle version sur le serveur |
+| **Fichier `.md`** (Markdown) | Un fichier texte avec une mise en forme légère |
+| **intervals.icu** | Le site qui reçoit tes stats Garmin et les donne au connecteur |
 | **LiveSync** | Le plugin Obsidian qui synchronise le carnet |
-| **MCP** | Le standard qui permet à une IA d'utiliser des outils extérieurs |
+| **MCP** | Le standard qui permet à une IA d'utiliser des outils extérieurs. Par extension, le connecteur « Coach » |
+| **Obsidian** | L'app qui affiche et modifie tes fichiers `.md` |
 | **Plugin** | Un paquet de skills et de réglages pour Claude Code |
 | **Pousser** (push) | Envoyer ses commits sur GitHub |
 | **Skill** | Un mode d'emploi que l'IA lit avant d'agir |

@@ -57,9 +57,8 @@ Règles du carnet :
 | `CARNET_DIR` | optionnel, dossier du carnet : ajoute les outils de notes |
 | `GUIDES_DIR` | optionnel, dossier `<sujet>/SKILL.md` : ajoute `get_coach_guide` |
 
-Le secret dans l'URL tient lieu d'authentification : les connecteurs
-personnalisés de Claude n'envoient pas d'en-tête, et l'URL ne sort jamais du
-compte Claude. En mode HTTP, seuls les avertissements et les erreurs sont
+Le secret dans l'URL sert à authentifier les requêtes de Claude et de Codex.
+En mode HTTP, seuls les avertissements et les erreurs sont
 journalisés, pour que l'URL n'apparaisse pas dans les logs de ce serveur.
 
 ## Lancer en local

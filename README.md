@@ -7,9 +7,17 @@ Versionne dans [github.com/AlexandreMoreau2002/coach](https://github.com/Alexand
 
 ## Ce que c'est
 
-Un assistant coach personnel qui connait ton profil, lit ton carnet d'entrainement Obsidian et t'aide a planifier tes seances. Il demarre toujours par un check-in rapide pour adapter ses propositions a ton etat du jour.
+Le coach lit ton carnet Obsidian et t'aide à planifier tes entraînements. Avant de préparer une séance, il te pose trois questions. Pour un bilan, il commence par lire la séance.
 
 **Comment tout s'articule (Claude, Codex, synchro, sauvegardes, pannes) : [docs/fonctionnement-systeme.md](docs/fonctionnement-systeme.md).**
+
+Ce dépôt contient tout le système :
+
+| Dossier | Contenu |
+|---|---|
+| `skills/` | La méthode du coach |
+| `mcp/` | Le connecteur « Coach » (serveur MCP), ses tests et son déploiement : [mcp/README.md](mcp/README.md) |
+| `docs/` | La doc du système complet |
 
 ---
 
@@ -62,7 +70,7 @@ ou :
 Lance mon coach d'entrainement.
 ```
 
-Le coach te demande comment tu vas, puis propose de :
+Tu peux lui demander de :
 - **Creer une seance** adaptee a ton etat du jour
 - **Reflechir sur un theme** (technique, exercice, methode)
 - **Revoir ta planification** (cycle, semaine, objectifs)
@@ -113,4 +121,4 @@ Les fichiers prefixes `_` sont toujours lus en premier par le coach.
 
 Edite directement les fichiers dans `coach/skills/`, puis committe dans ce repo. Aucune reinstallation n'est necessaire pour une installation locale : les fichiers sont relus à la session suivante.
 
-Pour Claude sur iPhone et Codex, il faut aussi redéployer le connecteur : voir [la doc](docs/fonctionnement-systeme.md#le-piège--un-skill-existe-à-deux-endroits).
+Pour Claude sur iPhone et Codex, il faut aussi redéployer avec `mcp/scripts/deploy-prod.sh` : voir [la doc](docs/fonctionnement-systeme.md#le-piège--un-skill-existe-à-deux-endroits).

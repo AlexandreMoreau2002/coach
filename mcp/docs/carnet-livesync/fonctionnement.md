@@ -1,6 +1,6 @@
 # Le carnet accessible partout : comment ça marche
 
-État au 2026-12-24. Le serveur, les outils et les sauvegardes sont en place et vérifiés avec un second appareil simulé. **Restent à vérifier : le plugin sur l'iPhone et les Mac, et l'usage dans l'app Claude mobile.**
+Cette page détaille **la synchro**. Pour le système complet et les parcours, lire [la doc principale](../../../docs/fonctionnement-systeme.md), qui dit aussi ce qui reste à vérifier.
 
 ## L'idée, comme à un enfant
 
@@ -9,7 +9,7 @@ Ton carnet d'entraînement, c'est un cahier. Tu veux le même cahier sur ton iPh
 - Chaque appareil a **sa propre copie** du cahier. Tu peux écrire même sans réseau.
 - Une **boîte aux lettres** au milieu (CouchDB, sur ton serveur) reçoit les changements et les redistribue. Ils y sont rangés dans des enveloppes fermées (chiffrées).
 - Un **facteur** (le client LiveSync, sur le serveur) ouvre les enveloppes et recopie les pages dans un dossier.
-- Claude passe par **une seule porte** (le MCP) pour lire ce dossier et y écrire.
+- Sur iPhone, Claude utilise le connecteur « Coach » (MCP) pour lire ce dossier et y écrire.
 - Des **photocopies** régulières (sauvegardes) permettent de retrouver une page perdue.
 
 ```
@@ -51,8 +51,8 @@ Sur iPhone, la synchro ne tourne que quand Obsidian est ouvert.
  « coach, check ma séance »
           |
           v
- Claude -> get_coach_guide        (les consignes du coach)
-        -> read_note _profil.md, _programme.md
+ Claude -> get_training_context   (profil, programme, séances et stats)
+        -> get_coach_guide        (les consignes du coach)
         -> list_notes / read_note (la note du jour)
         -> list_activities        (intervals.icu)
           |
@@ -89,7 +89,6 @@ Claude n'écrit que si tu l'as demandé ou accepté.
 
  Toutes les heures  : dossier du serveur --(s'il y a un changement)--> GitHub privé
  Chaque nuit        : dossier du serveur --> restic (chiffré)
- Pendant 30 jours   : l'ancien carnet iCloud reste intact
 ```
 
 CouchDB n'est pas sauvegardée : on la reconstruit à partir des fichiers.
@@ -105,6 +104,8 @@ Le script horaire `deploy/carnet/backup-carnet.sh` a des protections :
 
 ## Fichiers concernés
 
+Chemins relatifs au dossier `mcp/`.
+
 | Fichier | Rôle | État |
 |---|---|---|
 | `carnet.py` | Accès sûr au dossier : chemins, lecture, recherche, écriture atomique | Écrit |
@@ -113,12 +114,12 @@ Le script horaire `deploy/carnet/backup-carnet.sh` a des protections :
 | `deploy/carnet/docker-compose.yml` | CouchDB et client LiveSync | En production |
 | `deploy/carnet/setup.sh` | Dossiers, secrets, compte de synchro, adresses de configuration | En production |
 | `deploy/docker-compose.prod.yml`, `deploy/Dockerfile` | Embarquent `carnet.py` et les consignes, montent le dossier | En production |
-| `scripts/deploy-prod.sh` | Envoie aussi `carnet.py` et les `SKILL.md` commités du repo `coach` | Utilisé |
+| `scripts/deploy-prod.sh` | Envoie le serveur, `carnet.py` et les `SKILL.md` du même commit | Utilisé |
 | `scripts/compare-carnet.py` | Compare deux dossiers fichier par fichier | Écrit |
 | `deploy/carnet/backup-carnet.sh` | Sauvegarde horaire vers GitHub | En production |
 | `deploy/carnet/carnet-hourly.sh` | Relance LiveSync si besoin, puis sauvegarde | En production |
 | `http/carnet-livesync.http` | Requêtes de test manuel | Écrit |
-| Skills du repo `coach` | Carnet local ou connecteur, intervals.icu en premier pour le cardio | Modifiés, à tester sur iPhone |
+| `../skills/` | Carnet local ou connecteur, intervals.icu en premier pour le cardio | Modifiés, à tester sur iPhone |
 
 ## En cas de panne
 

@@ -1,5 +1,7 @@
 # Brancher le carnet sur le Mac du travail, puis nettoyer l'ancien
 
+Pour situer ce Mac dans la synchro, voir [le fonctionnement du coach](../../../docs/fonctionnement-systeme.md).
+
 But : avoir le nouveau coffre `carnet` (synchronisé par LiveSync) sur ce Mac, et retirer l'ancien coffre iCloud `carnet d'entrainement`. Compter environ 15 minutes.
 
 **À faire avant le 31 décembre 2026 au soir** : l'adresse de configuration expire ensuite (voir « Si ça coince »).
