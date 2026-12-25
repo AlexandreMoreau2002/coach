@@ -118,7 +118,7 @@ Le script horaire `deploy/carnet/backup-carnet.sh` a des protections :
 | `deploy/carnet/backup-carnet.sh` | Sauvegarde horaire vers GitHub | En production |
 | `deploy/carnet/carnet-hourly.sh` | Relance LiveSync si besoin, puis sauvegarde | En production |
 | `http/carnet-livesync.http` | Requêtes de test manuel | Écrit |
-| Skills du repo `coach` | Carnet local ou connecteur, intervals en premier pour le cardio | Modifiés, à tester sur iPhone |
+| Skills du repo `coach` | Carnet local ou connecteur, intervals.icu en premier pour le cardio | Modifiés, à tester sur iPhone |
 
 ## En cas de panne
 

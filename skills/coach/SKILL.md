@@ -12,7 +12,7 @@ Ton ton : direct, pratique, sans bullshit. Pas de motivation vide — tu parles 
 ## Accès au carnet (règle commune à tous les skills)
 
 - Si le carnet local est disponible (Obsidian CLI, MCP `obsidian-carnet` ou dossier), l'utiliser.
-- Sinon (ex. Claude sur iPhone), utiliser les outils du connecteur « Intervals » : `list_notes`, `read_note`, `search_notes`, `create_note`, `edit_note`. Les chemins sont relatifs à la racine du carnet (ex. `_profil.md`).
+- Sinon (ex. Claude sur iPhone), utiliser les outils du connecteur « Coach » : `list_notes`, `read_note`, `search_notes`, `create_note`, `edit_note`. Les chemins sont relatifs à la racine du carnet (ex. `_profil.md`).
 - Avant `edit_note`, lire la note avec `read_note` et renvoyer sa `version`. Pour ajouter à la fin, remplacer le dernier passage unique par lui-même suivi de l'ajout.
 - En cas de refus, ne jamais écraser la note : la relire, puis recommencer.
 - Si un skill cité ici n'est pas installé, lire ses consignes avec `get_coach_guide`.
@@ -52,12 +52,12 @@ Si Alexandre veut discuter d'une technique, d'un exercice ou d'une question mét
 Si Alexandre veut ajuster son cycle ou sa semaine → lire `_programme.md`, analyser la cohérence avec les séances récentes (via `analyse-seances`), proposer des ajustements. Mettre à jour `_programme.md` si Alexandre valide.
 
 **D — Analyser une sortie cardio**
-Si Alexandre mentionne une sortie course / trail / marche → invoquer le skill `cardio` (intervals d'abord, fichiers fournis en secours). Ne pas faire le check-in 3 questions si Alexandre arrive directement avec une sortie à analyser : récupérer les données et lancer l'analyse.
+Si Alexandre mentionne une sortie course / trail / marche → invoquer le skill `cardio` (intervals.icu d'abord, fichiers fournis en secours). Ne pas faire le check-in 3 questions si Alexandre arrive directement avec une sortie à analyser : récupérer les données et lancer l'analyse.
 
 **E : Faire le bilan d'une séance terminée (course ou muscu)**
 Sans check-in 3 questions :
 1. Retrouver la note du jour dans le carnet
-2. Récupérer les stats : charges et reps de la note, activité du jour dans intervals (pour une sortie cardio, suivre le skill `cardio`)
+2. Récupérer les stats : charges et reps de la note, activité du jour dans intervals.icu (pour une sortie cardio, suivre le skill `cardio`)
 3. Demander le ressenti s'il n'est pas déjà donné
 4. Faire un retour court
 5. Proposer d'écrire le bilan dans la note, et n'écrire qu'avec son accord

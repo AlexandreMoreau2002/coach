@@ -40,7 +40,7 @@ Adresse expirée : relancer `carnet-setup.sh base carnet CONTENEUR_COUCHDB HOTE`
 - [ ] Une sauvegarde du carnet existe et une restauration a été vérifiée.
 - [ ] CouchDB et le client LiveSync tournent, en HTTPS (par exemple `https://couch.example.com`).
 - [ ] Tu as récupéré l'adresse de configuration des appareils et sa phrase secrète, rangées dans ton gestionnaire de mots de passe.
-- [ ] Le connecteur « Intervals » de l'app Claude utilise la nouvelle URL.
+- [ ] Le connecteur « Coach » de l'app Claude utilise la nouvelle URL.
 
 ### Préparer les appareils
 
@@ -104,9 +104,9 @@ Attendu : un conflit à trancher ou les deux textes présents. **Les deux versio
 
 Attendu : refus, puis relecture. Ta modification n'est pas écrasée.
 
-### 6. intervals indisponible et export manuel
+### 6. intervals.icu indisponible et export manuel
 
-1. Choisir une sortie qui n'est pas encore dans intervals (montre non synchronisée), ou dire à Claude de faire comme si intervals était indisponible.
+1. Choisir une sortie qui n'est pas encore dans intervals.icu (montre non synchronisée), ou dire à Claude de faire comme si intervals.icu était indisponible.
 2. Lui donner un export FIT, GPX, CSV, une capture ou les stats tapées, avec ton ressenti.
 3. Demander le bilan.
 

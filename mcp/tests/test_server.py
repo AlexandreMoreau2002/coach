@@ -177,3 +177,7 @@ def test_no_long_dashes():
     for name in ("carnet.py", "server.py", "tests/test_carnet.py", "tests/test_server.py"):
         text = (root / name).read_text()
         assert "\u2014" not in text and "\u2013" not in text, name
+
+
+def test_server_name(load, tmp_path):
+    assert load(tmp_path).mcp.name == "coach"

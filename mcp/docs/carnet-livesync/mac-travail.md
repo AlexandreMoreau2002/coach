@@ -121,7 +121,7 @@ grep -rlE "carnet d.entrainement" ~/claude-plugins/coach ~/.codex/skills 2>/dev/
 3. Le chemin doit être `~/Obsidian/carnet`. Dans `.mcp.json`, il est écrit en entier (`/Users/alex/...`) : l'adapter si le nom d'utilisateur de ce Mac est différent.
 4. Ouvrir une nouvelle session Claude Code et demander : « coach, lis mon programme ».
 
-Le connecteur « intervals » de Claude est lié au compte : rien à refaire ici si c'est le même compte.
+Le connecteur « Coach » de Claude est lié au compte : rien à refaire ici si c'est le même compte.
 
 ## Si ça coince
 

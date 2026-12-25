@@ -69,7 +69,7 @@ Le coach te demande comment tu vas, puis propose de :
 
 ### Depuis Claude sur iPhone
 
-Active le connecteur « Intervals » et dis « coach ». Sans carnet local, le coach lit et écrit les notes par les outils du connecteur et lit les activités sur intervals.icu.
+Active le connecteur « Coach » et dis « coach ». Sans carnet local, le coach lit et écrit les notes par les outils du connecteur et lit les activités sur intervals.icu.
 
 ### Depuis ton carnet Obsidian
 

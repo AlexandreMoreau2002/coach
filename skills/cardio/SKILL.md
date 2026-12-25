@@ -25,7 +25,7 @@ Arguments attendus : aucun obligatoire. Fichier(s) d'activité (FIT, GPX, CSV Ga
 
 Distances en m, durées en s, vitesses en m/s : convertir avant d'afficher.
 
-Si intervals est indisponible ou si l'activité n'est pas encore arrivée, le dire et passer aux formats de secours ci-dessous. Ne jamais inventer une donnée absente.
+Si intervals.icu est indisponible ou si l'activité n'est pas encore arrivée, le dire et passer aux formats de secours ci-dessous. Ne jamais inventer une donnée absente.
 
 ---
 
@@ -88,7 +88,7 @@ Minimum utilisable : distance, durée, FC moy, FC max, dénivelé +/-, allure mo
 
 ## Enregistrement dans le carnet Obsidian
 
-Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Intervals », selon la règle « Accès au carnet » du skill `coach`.
+Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Coach », selon la règle « Accès au carnet » du skill `coach`.
 
 Créer le fichier : `~/Obsidian/carnet/YYYY/Mois/JJ.MM.YYYY - cardio.md`
 
@@ -129,8 +129,8 @@ Départ : ___  |  Arrivée : ___
 
 ## Workflow d'exécution
 
-1. **Chercher l'activité dans intervals** ; sinon identifier le format fourni par Alexandre (FIT / GPX / CSV / capture / texte)
-2. **Extraire les métriques** : outils intervals, ou l'outil approprié au fichier (Read pour GPX/CSV, Bash + fitparse pour FIT)
+1. **Chercher l'activité dans intervals.icu** ; sinon identifier le format fourni par Alexandre (FIT / GPX / CSV / capture / texte)
+2. **Extraire les métriques** : outils du connecteur, ou l'outil approprié au fichier (Read pour GPX/CSV, Bash + fitparse pour FIT)
 3. **Calculer les zones FC** si les données brutes sont disponibles (zones Garmin par défaut : Z1<50%, Z2 50-60%, Z3 60-70%, Z4 70-80%, Z5>80% de FC max)
 4. **Produire l'analyse** en 3 blocs (données, lecture, recommandation)
 5. **Chercher la note du jour**, puis proposer d'écrire le bilan (dans la note existante, sinon nouveau fichier au format cardio). N'écrire qu'avec son accord.

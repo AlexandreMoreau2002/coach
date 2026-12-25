@@ -7,7 +7,7 @@ description: Analyse le carnet d'entraînement Obsidian d'Alexandre et retourne 
 
 Racine : `~/Obsidian/carnet/`
 
-Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Intervals », selon la règle « Accès au carnet » du skill `coach`. Trouver les séances avec `list_notes`.
+Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Coach », selon la règle « Accès au carnet » du skill `coach`. Trouver les séances avec `list_notes`.
 
 Lire dans cet ordre :
 1. `_profil.md` — contexte permanent d'Alexandre

@@ -1,15 +1,21 @@
-# intervals-mcp
+# MCP « coach »
 
-Petit serveur MCP qui donne à Claude un accès en lecture à mon compte
-[intervals.icu](https://intervals.icu), lui-même synchronisé avec Garmin Connect.
-En option, il donne aussi accès à mon carnet d'entraînement (notes, lecture et
-écriture) et aux consignes de mon coach.
+Petit serveur MCP qui donne à Claude et à Codex un accès en lecture à mon compte
+[intervals.icu](https://intervals.icu), lui-même synchronisé avec Garmin Connect,
+un accès à mon carnet d'entraînement (lecture et écriture) et aux consignes du
+coach, c'est-à-dire les [skills](../skills) de ce repo.
+
+Pour comprendre le système complet, lire d'abord
+[la doc principale](../docs/fonctionnement-systeme.md). Cette page ne couvre que le serveur.
 
 ```
-Montre Garmin → Garmin Connect → intervals.icu → ce MCP (VPS) → Claude
+Montre Garmin → Garmin Connect → intervals.icu → ce MCP (VPS) → Claude, Codex
 ```
 
 ## Outils
+
+Avec `CARNET_DIR`, `get_training_context` renvoie en un appel le profil, le programme,
+les séances récentes et prévues, et les stats. C'est le premier outil à appeler.
 
 | Outil | Ce qu'il renvoie |
 |---|---|
@@ -59,7 +65,8 @@ journalisés, pour que l'URL n'apparaisse pas dans les logs de ce serveur.
 ## Lancer en local
 
 ```bash
-INTERVALS_API_KEY=… uv run --script server.py
+cd mcp
+INTERVALS_API_KEY=… uv run --no-project --with 'mcp>=1.2,<2' --with 'httpx>=0.27' python server.py
 ```
 
 ## Brancher dans Claude
@@ -67,11 +74,11 @@ INTERVALS_API_KEY=… uv run --script server.py
 **En local, avec Claude Code** (stdio, rien à héberger) :
 
 ```bash
-claude mcp add --env INTERVALS_API_KEY=… --transport stdio intervals -- uv run --script /chemin/vers/server.py
+claude mcp add --env INTERVALS_API_KEY=… --transport stdio coach -- uv run --no-project --with 'mcp>=1.2,<2' --with 'httpx>=0.27' python /chemin/vers/coach/mcp/server.py
 ```
 
 **Sur claude.ai et l'app mobile** (HTTP, serveur hébergé) : dans les réglages,
-ajouter un connecteur personnalisé avec l'URL `https://<domaine>/mcp/<MCP_SECRET>`.
+ajouter un connecteur personnalisé nommé « Coach » avec l'URL `https://<domaine>/mcp/<MCP_SECRET>`.
 Cette URL donne accès aux données : la traiter comme un mot de passe.
 
 Exemples de questions :
@@ -80,13 +87,27 @@ Exemples de questions :
 - « Compare les intervalles de mes deux dernières séances de fractionné. »
 - « Est-ce que je récupère bien ? Regarde ma VFC et mon sommeil sur 14 jours. »
 
+## Tests
+
+Depuis la racine du repo :
+
+```bash
+uv run --no-project --python 3.12 --with pytest --with 'mcp>=1.2,<2' --with 'httpx>=0.27' python -m pytest -q mcp/tests
+```
+
+Les tests de la sauvegarde du carnet demandent Linux : ils sont ignorés sur Mac.
+Ne pas créer de `mcp/__init__.py` : il masquerait la bibliothèque Python `mcp`.
+
 ## Production
+
+Le nom technique `intervals-mcp` est gardé exprès sur le serveur (projet, dossiers, secrets, image).
 
 - Dokploy, compose raw `intervals-mcp`, service `mcp` (port 8000), réseau `dokploy-network`.
 - Secrets sur le VPS : `/etc/dokploy/secrets/intervals-mcp.env` (root, 600), jamais dans ce repo.
 - Code livré dans `/etc/dokploy/releases/intervals-mcp/` (version dans `RELEASE`).
-- Redéployer : `scripts/deploy-prod.sh`, avec `INTERVALS_MCP_COMPOSE_ID=…` dans un fichier `.env.deploy` à la racine (ignoré par Git).
+- Redéployer : `mcp/scripts/deploy-prod.sh`, avec `INTERVALS_MCP_COMPOSE_ID=…` dans `mcp/.env.deploy` (ignoré par Git).
+  Le script livre le dernier commit (serveur et skills) et refuse de partir s'il reste une modification non commitée dans le repo.
 - URL : `https://<domaine>/mcp/<secret>`.
 - Carnet : dossier `/srv/carnet/vault` de l'hôte monté sur `/carnet`. Il doit exister avant le déploiement (voir `deploy/carnet/`).
-- Guides : pris dans le dépôt local du coach (`~/claude-plugins/coach`, ou `COACH_DIR`), qui ne doit pas avoir de guide non commité. Ils ne sont jamais versionnés ici.
+- Consignes : les `skills/<sujet>/SKILL.md` du même commit, copiés dans l'image.
 - Santé : toute autre URL que `/mcp/<secret>` renvoie 404.

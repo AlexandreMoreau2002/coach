@@ -127,7 +127,7 @@ Si ≥ 14 jours de logs consécutifs :
 
 ## Création et mise à jour des logs
 
-Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Intervals », selon la règle « Accès au carnet » du skill `coach`. Log du jour : `nutrition/YYYY-MM-DD.md` (`create_note` s'il n'existe pas, sinon `edit_note`).
+Sans carnet local (ex. Claude sur iPhone) : outils du connecteur « Coach », selon la règle « Accès au carnet » du skill `coach`. Log du jour : `nutrition/YYYY-MM-DD.md` (`create_note` s'il n'existe pas, sinon `edit_note`).
 
 Avec un carnet local, utiliser l'outil Write directement. Créer le dossier si inexistant :
 
