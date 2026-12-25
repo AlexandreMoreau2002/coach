@@ -66,7 +66,7 @@ journalisés, pour que l'URL n'apparaisse pas dans les logs de ce serveur.
 
 ```bash
 cd mcp
-INTERVALS_API_KEY=… uv run --no-project --with 'mcp>=1.2,<2' --with 'httpx>=0.27' python server.py
+INTERVALS_API_KEY=… uv run --script server.py
 ```
 
 ## Brancher dans Claude
@@ -74,7 +74,7 @@ INTERVALS_API_KEY=… uv run --no-project --with 'mcp>=1.2,<2' --with 'httpx>=0.
 **En local, avec Claude Code** (stdio, rien à héberger) :
 
 ```bash
-claude mcp add --env INTERVALS_API_KEY=… --transport stdio coach -- uv run --no-project --with 'mcp>=1.2,<2' --with 'httpx>=0.27' python /chemin/vers/coach/mcp/server.py
+claude mcp add --env INTERVALS_API_KEY=… --transport stdio coach -- uv run --script /chemin/vers/coach/mcp/server.py
 ```
 
 **Sur claude.ai et l'app mobile** (HTTP, serveur hébergé) : dans les réglages,
