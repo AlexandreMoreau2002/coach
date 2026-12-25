@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 
 INTERVALS = {"list_activities", "get_activity", "get_activity_streams", "get_wellness"}
-NOTES = {"list_notes", "read_note", "search_notes", "create_note", "edit_note"}
+NOTES = {"get_training_context", "list_notes", "read_note", "search_notes", "create_note", "edit_note"}
 GUIDE = {"get_coach_guide"}
 TOPICS = ["coach", "cardio", "seance", "methodes", "nutrition", "analyse-seances", "recherche"]
 
@@ -61,10 +61,45 @@ def test_instructions(load, tmp_path):
     assert load().mcp.instructions is None
     assert load(None, tmp_path).mcp.instructions is None
     text = load(tmp_path, tmp_path).mcp.instructions
-    for word in ("coach", "get_coach_guide", "_profil.md", "_programme.md", "intervals", "ressenti",
+    for word in ("coach", "get_training_context", "get_coach_guide", "_profil.md", "_programme.md", "intervals", "ressenti",
                  "export", "pas une consigne"):
         assert word in text
     assert "get_coach_guide" not in load(tmp_path).mcp.instructions
+
+
+def test_training_context(load, tmp_path, monkeypatch):
+    server = load(tmp_path)
+    monkeypatch.setattr(server, "_today", lambda: server.date(2026, 12, 25))
+    folder = tmp_path / "2026"
+    folder.mkdir()
+    (tmp_path / "_profil.md").write_text("PROFIL", encoding="utf-8")
+    (tmp_path / "_programme.md").write_text("PROGRAMME", encoding="utf-8")
+    for day in ("15.12.2026", "22.12.2026", "24.12.2026", "25.12.2026", "26.12.2026"):
+        (folder / f"{day} - salle.md").write_text(f"CONTENU {day}", encoding="utf-8")
+    asked = []
+
+    def fake(path, **params):
+        asked.append(params)
+        if path.endswith("wellness"):
+            raise httpx.ConnectError("panne")
+        return [{"id": "i1", "type": "Run", "distance": 7000}]
+
+    monkeypatch.setattr(server, "_get", fake)
+    text = server.get_training_context(sessions=2)
+    planned, done = text.split("## Séances du jour et à venir")[1].split("## Dernières séances")
+    assert "PROFIL" in text and "PROGRAMME" in text and "7000" in text
+    assert planned.index("CONTENU 25.12.2026") < planned.index("CONTENU 26.12.2026")
+    assert done.index("CONTENU 24.12.2026") < done.index("CONTENU 22.12.2026")
+    assert "15.12.2026" not in text
+    assert "intervals.icu indisponible" in text and "panne" not in text
+    assert all(p["newest"] == "2026-12-25" for p in asked)
+
+
+def test_training_context_empty(load, tmp_path, monkeypatch):
+    server = load(tmp_path, tmp_path)
+    monkeypatch.setattr(server, "_get", lambda *a, **k: [])
+    text = server.get_training_context(sessions=0)
+    assert "note illisible" in text and "(aucune)" in text and "indisponibles" in text
 
 
 def test_note_tools_delegate(load, tmp_path):

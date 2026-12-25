@@ -5,6 +5,7 @@ cachés et les liens symboliques ne sont jamais suivis. Les écritures sont atom
 """
 
 import os
+import re
 import stat
 import hashlib
 import tempfile
@@ -12,7 +13,7 @@ import threading
 import unicodedata
 from pathlib import Path
 from functools import wraps
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from contextlib import suppress
 from collections.abc import Iterator
@@ -21,6 +22,7 @@ EXTENSIONS = (".md", ".csv")
 MAX_BYTES = 1024 * 1024
 MAX_LINE = 300
 TIMEZONE = ZoneInfo("Europe/Paris")
+SESSION_DATE = re.compile(r"(\d{2})\.(\d{2})\.(\d{4})(?!\d)")
 
 
 class CarnetError(ValueError):
@@ -43,6 +45,17 @@ def _fold(text: str) -> str:
 
 def _version(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _session_date(path: str) -> date | None:
+    """Date d'une séance, lue au début du nom de fichier (JJ.MM.AAAA)."""
+    found = SESSION_DATE.match(path.rsplit("/", 1)[-1])
+    if not found:
+        return None
+    day, month, year = map(int, found.groups())
+    with suppress(ValueError):
+        return date(year, month, day)
+    return None
 
 
 def _is_note(name: str) -> bool:
@@ -198,7 +211,9 @@ class Carnet:
         if not start.is_dir():
             raise CarnetError("Dossier introuvable : appelle list_notes sans dossier pour les voir.")
         notes = self._walk(start, "".join(f"{p}/" for p in parts))
-        return sorted(notes, key=lambda n: (-n[2].st_mtime_ns, n[0]))
+        # La date du fichier ne dit rien de la séance (import, synchro) : le nom prime.
+        return sorted(notes, key=lambda n: (
+            -(_session_date(n[0]) or date.min).toordinal(), -n[2].st_mtime_ns, n[0]))
 
     @_guard
     def list_notes(self, folder: str = "", limit: int = 200) -> list[dict]:
@@ -210,6 +225,12 @@ class Carnet:
              "size": info.st_size}
             for path, _, info in self._recent(folder)[:limit]
         ]
+
+    @_guard
+    def sessions(self) -> list[tuple[date, str]]:
+        """Séances datées, de la plus récente (ou future) à la plus ancienne."""
+        dated = ((_session_date(path), path) for path, _, _ in self._recent())
+        return [(day, path) for day, path in dated if day]
 
     @_guard
     def read_note(self, path: str) -> dict:

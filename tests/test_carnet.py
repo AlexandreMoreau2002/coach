@@ -341,3 +341,14 @@ def test_invalid_utf8(root, carnet):
 def test_name_too_long(carnet):
     with pytest.raises(CarnetError):
         carnet.create_note("a" * 400 + ".md", "c")
+
+
+def test_sessions_sorted_by_name_date(tmp_path):
+    for age, name in enumerate(("24.12.2026 - b.md", "12.04.2024 - a.md", "_profil.md",
+                                "31.02.2026 - x.md", "03.01.2027.md")):
+        (tmp_path / name).write_text("x", encoding="utf-8")
+        os.utime(tmp_path / name, (1000 + age, 1000 + age))
+    carnet = Carnet(tmp_path)
+    assert [n["path"] for n in carnet.list_notes()] == [
+        "03.01.2027.md", "24.12.2026 - b.md", "12.04.2024 - a.md", "31.02.2026 - x.md", "_profil.md"]
+    assert [d.isoformat() for d, _ in carnet.sessions()] == ["2027-01-03", "2026-12-24", "2024-04-12"]
