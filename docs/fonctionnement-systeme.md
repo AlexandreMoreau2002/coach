@@ -399,7 +399,7 @@ La phrase à donner à Claude Code : « le carnet ne se synchronise plus, lis `~
 | Codex | Le lanceur répond et voit les 11 outils. « coach » dans une vraie conversation Codex : à essayer |
 | iPhone | À confirmer par toi : synchro et « coach » dans l'app Claude |
 | Mac du travail | Suivre `docs/carnet-livesync/mac-travail.md` dans `intervals-mcp`, **avant le 31 décembre 2026 au soir** (l'adresse de configuration expire) |
-| Copie des skills sur le serveur | Un déploiement de retard : elle cite encore l'ancien dossier iCloud. Peu gênant, le connecteur dit d'ignorer les chemins locaux |
+| Copie des skills sur le serveur | À jour : redéployée et vérifiée |
 
 ---
 
